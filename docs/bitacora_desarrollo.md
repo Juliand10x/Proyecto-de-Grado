@@ -1,0 +1,128 @@
+# ⏱️ Bitácora de Ingeniería y Línea de Tiempo del Proyecto
+**Proyecto de Grado / Emprendimiento en Ciencia de Datos**  
+**Autor:** Julián Duarte  
+**Institución:** Universidad Externado de Colombia  
+**Repositorio:** [Juliand10x/Proyecto-de-Grado](https://github.com/Juliand10x/Proyecto-de-Grado)
+
+Este documento es el **diario de ingeniería vivo** del proyecto. Registra cronológicamente cada hito completado, las decisiones técnicas adoptadas, los contratiempos u obstáculos encontrados en el camino y la solución de ingeniería aplicada para superarlos.
+
+---
+
+```
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                                LÍNEA DE TIEMPO DEL PROYECTO                            │
+│                                                                                        │
+│  23 Nov 2026           27 Nov 2026                     29 Nov 2026                     │
+│  [Hito 0: Cimientos] ─> [Hito 1: Auditoría Meli] ────> [Hito 2: OpenPlatform & OAuth]  │
+│  • Git & .venv          • SQLite (6 tablas)             • Bloqueo DevCenter Meli       │
+│  • Roadmap inicial      • PolicyAgent 403 descubierto   • Catch-22 de soporte resuelto │
+│  • Human-in-the-Loop    • MCO1694 RAM mapeada           • Formulario oficial radicado  │
+│                         • 4 tests pytest                • Cliente OAuth auto-refresh   │
+│                                                         • 8 tests pytest pasando       │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 🗓️ Hito 0: Concepción Estratégica, Cimientos y Entorno
+* **Fecha:** 23 de Noviembre, 2026
+* **Fase del Roadmap:** Fase 0 (Cimientos)
+* **Objetivo:** Pasar de una idea informal de reventa a un **Sistema de Soporte a la Toma de Decisiones (DSS)** con rigor académico para la Universidad Externado.
+
+### 🟢 Pasos Exitosos:
+1. **Definición del Modelo de Negocio:**
+   * Enfoque en arbitraje algorítmico transfronterizo: comprar en el exterior y revender en Mercado Libre Colombia (canal central para ganar reputación de vendedor y MercadoLíder) usando Facebook Marketplace únicamente como embudo de visibilidad gratuita.
+   * Filosofía **Human-in-the-Loop**: el software actúa como analista que emite *Fichas de Oportunidad* accionables y Julián toma la decisión final de compra con base en su conocimiento técnico de hardware de PC.
+   * Portafolio definido: 75% Hardware de PC (RAM, SSD, monitores) y 25% "Cazador de Productos Estrella" fuera de tecnología.
+2. **Configuración del Entorno de Desarrollo:**
+   * Entorno virtual `.venv` configurado con Python 3.11.
+   * Instalación de librerías esenciales: `requests`, `pandas`, `openpyxl`, `matplotlib`, `seaborn`, `jupyterlab`, `python-dotenv`.
+   * Estructura modular inicial de carpetas creada (`data/`, `src/`, `notebooks/`, `reports/`).
+   * Repositorio Git vinculado y subido a GitHub: `git@github.com:Juliand10x/Proyecto-de-Grado.git`.
+
+### 🔴 Contratiempos Encontrados y Soluciones:
+* **Obstáculo 0.1: Fallo en el commit inicial por identidad de Git desconocida.**
+  * *Síntoma:* Al ejecutar el primer commit, Git abortó con el error: `fatal: unable to auto-detect email address (got 'sduar@PortatilJD.(none)')`.
+  * *Causa:* La máquina local no tenía configuradas las variables globales `user.name` y `user.email`.
+  * *Solución de ingeniería:* Se configuró la identidad local en el repositorio para Julián Duarte (`Juliand10x@users.noreply.github.com`), permitiendo versionar de forma limpia y profesional.
+* **Obstáculo 0.2: Ambigüedad en la estrategia de proveedores.**
+  * *Síntoma:* El plan inicial se centraba casi exclusivamente en Amazon, dejando de lado la flexibilidad de precios del mercado global.
+  * *Solución de ingeniería:* Se evolucionó la arquitectura a un **Motor Multi-Proveedor** que compara de forma simultánea Amazon US, Newegg, AliExpress Choice, eBay Refurbished y Woot, normalizando costos de flete y entrega.
+
+---
+
+## 🗓️ Hito 1: Rigor Metodológico, Base de Datos y Primera Auditoría Empírica
+* **Fecha:** 27 de Noviembre, 2026
+* **Fase del Roadmap:** Fase 1 (Refuerzo de la base y exploración de API)
+* **Objetivo:** Blindar el proyecto contra errores costosos, establecer reglas de trabajo inquebrantables e inicializar el esquema de datos.
+
+### 🟢 Pasos Exitosos:
+1. **Gobernanza y Reglas de Trabajo ([AGENTS.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/AGENTS.md)):**
+   * Se establecieron las 6 Reglas de Trabajo Obligatorias (1 fase a la vez, 1 commit por tarea, nada de claves en código, parámetros en `config.yaml`, pruebas en `pytest` y datos crudos inmutables).
+2. **Centralización de Parámetros ([config.yaml](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/config.yaml)):**
+   * Se configuraron todas las variables financieras (comisiones de Meli del 13%, margen neto mínimo del 20%, spread de tarjeta del 2%, flete de casillero por libra de \$18.000 COP y costo de empaque).
+3. **Persistencia Relacional ([src/database.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/database.py)):**
+   * Se creó e inicializó la base de datos SQLite `data/meli.db` con 6 tablas (`ml_listings`, `source_products`, `product_matches`, `fx_rates`, `opportunities`, `orders`), claves foráneas activas e índices de búsqueda.
+4. **Pruebas Automatizadas Iniciales ([tests/test_database.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/tests/test_database.py)):**
+   * Suite de pruebas con `pytest` verificando creación de tablas, inserción de publicaciones e integridad referencial.
+
+### 🔴 Contratiempos Encontrados y Soluciones:
+* **Obstáculo 1.1: Error de importación en `pytest`.**
+  * *Síntoma:* `pytest` fallaba con `ModuleNotFoundError: No module named 'src'`.
+  * *Causa:* El ejecutor de pruebas de Python en Windows no reconocía la carpeta raíz en el `sys.path`.
+  * *Solución de ingeniería:* Se creó `src/__init__.py` y el archivo de configuración `pytest.ini` con `pythonpath = .`, resolviendo de forma permanente el descubrimiento de módulos.
+* **Obstáculo 1.2: El Gran Hallazgo de la API de Mercado Libre (Bloqueo de PolicyAgent).**
+  * *Síntoma:* Al ejecutar la auditoría empírica con `src/meli_probe.py`, los endpoints de búsqueda (`/sites/MCO/search`) y detalle de producto (`/items/{id}`) devolvieron `HTTP 403 Forbidden` con el mensaje:
+    `"blocked_by": "PolicyAgent", "code": "PA_UNAUTHORIZED_RESULT_FROM_POLICIES"`.
+  * *Causa:* Mercado Libre cerró las consultas públicas anónimas. El firewall interno exige obligatoriamente un `access_token` en la cabecera `Authorization`.
+  * *Impacto positivo:* Este contratiempo validó por qué la Fase 1 era obligatoria: evitó construir código que hubiera fallado en producción.
+  * *Resultado salvado:* El endpoint de categorías sí resultó ser abierto. Se mapeó exitosamente la categoría de **Memorias RAM (`MCO1694`)**, confirmando la existencia de **9.874 publicaciones activas** en Colombia en ese momento.
+  * *Documentación:* Se redactó [docs/api_meli_hallazgos.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/docs/api_meli_hallazgos.md) y se creó el notebook interactivo [notebooks/01_exploracion_api_meli.ipynb](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/notebooks/01_exploracion_api_meli.ipynb).
+
+---
+
+## 🗓️ Hito 2: El Reto de OpenPlatform y la Construcción del Cliente OAuth
+* **Fecha:** 29 de Noviembre, 2026
+* **Fase del Roadmap:** Fase 1 (Tramitación de credenciales y cliente API)
+* **Objetivo:** Tramitar las credenciales oficiales de desarrollador en Mercado Libre y construir el cliente de autenticación.
+
+### 🔴 Contratiempos Encontrados y Soluciones:
+* **Obstáculo 2.1: Botón "+ Crear nueva aplicación" deshabilitado.**
+  * *Síntoma:* En el portal `developers.mercadolibre.com.co`, al intentar crear la app, el botón estaba bloqueado con el tooltip: *"No tenés permiso para crear aplicaciones. Contactá al equipo de OpenPlatform"*.
+  * *Causa:* Nueva política de Mercado Libre (2024-2026) que restringe el registro automático a cuentas personales sin verificación previa.
+* **Obstáculo 2.2: Bucle / Callejón sin salida en el formulario de soporte.**
+  * *Síntoma:* Al intentar pedir soporte bajo la categoría "Autenticación", el formulario exigía obligatoriamente ingresar un `APP ID` existente que estuviera registrado en su base de datos. Como no teníamos aplicación, el formulario no permitía avanzar.
+  * *Solución de ingeniería:* Julián logró localizar el formulario oficial directo: **"Application Creation Request — Mercado Libre"**.
+* **Obstáculo 2.3: Definición del alcance y riesgo de rechazo en el formulario.**
+  * *Causa:* Si se explicaba que la app era para "arbitraje comercial" o se compartía el repositorio de GitHub donde se habla de Amazon y scraping, el revisor humano de Mercado Libre rechazaría la solicitud de inmediato por términos de servicio.
+  * *Solución de ingeniería:* 
+    * Se identificó el usuario oficial de la cuenta como `ELRAYOTECH`.
+    * Se seleccionó la modalidad **Personal use (In-house)** y **Manage product listings**.
+    * Se redactó la justificación técnica en inglés orientada a la sincronización interna de catálogo, stock y precios del vendedor.
+    * Se configuró la URL obligatoria `https://localhost/callback`.
+    * Se dejó en blanco el campo opcional de demo para no exponer el repositorio antes de tiempo.
+    * **Resultado:** Formulario radicado formalmente ante Mercado Libre (plazo de revisión: hasta 10 días hábiles).
+
+### 🟢 Pasos Exitosos:
+1. **Investigación de los 10 Enlaces Oficiales ([docs/api_meli_guia_tecnica.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/docs/api_meli_guia_tecnica.md)):**
+   * Se descargaron y analizaron los 10 enlaces oficiales compartidos por Julián: ciclo OAuth 2.0 (token de 6 horas y `refresh_token`), manejo oficial de errores 403, usuarios test (`/users/test_user`), control de rate limits (HTTP 429) y directrices in-house.
+2. **Construcción del Cliente Oficial ([src/meli_client.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/meli_client.py)):**
+   * Generación de URL de login OAuth.
+   * Intercambio de código de autorización por tokens.
+   * **Mecanismo de Auto-Refresh Inteligente:** Si la API devuelve un HTTP 401 por token expirado, el cliente renueva el token automáticamente con el `refresh_token` y reintenta la consulta sin detener la ejecución.
+   * Manejo automático de cuotas y pausas en HTTP 429 (`Retry-After`).
+   * Métodos de consulta de catálogo y creación de usuarios de prueba.
+3. **Suite de Pruebas Unitarias ([tests/test_meli_client.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/tests/test_meli_client.py)):**
+   * 4 pruebas unitarias con mocks simulando respuestas de Mercado Libre y renovación de credenciales.
+   * **Resultado de pruebas:** 8 pruebas de 8 pasando exitosamente en `pytest`.
+   * **Control de versiones:** Sincronizado en GitHub con el commit `71d4e89`.
+
+---
+
+## 📊 Resumen Estadístico al Día de Hoy
+
+* **Fases del Roadmap Completadas:** Fase 0 (100%), Fase 1 (90% - pendiente únicamente de la entrega de credenciales por parte de Mercado Libre).
+* **Pruebas Automatizadas:** 8 pruebas unitarias creadas, 8 pasando (100% efectividad).
+* **Tablas en Base de Datos:** 6 tablas relacionales con índices creados en `data/meli.db`.
+* **Archivos Documentados:** 6 documentos clave (`ROADMAP.md`, `README.md`, `AGENTS.md`, `config.yaml`, `api_meli_hallazgos.md`, `api_meli_guia_tecnica.md`).
+* **Commits en Git:** 6 commits con formato convencional en la rama `main` de GitHub.

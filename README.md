@@ -47,8 +47,10 @@ Consultar [ROADMAP.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Li
 │   ├── raw/             # Respuestas crudas con timestamp (JSON, CSV)
 │   ├── processed/       # Datasets limpios
 │   └── meli.db          # Base de datos SQLite
-├── docs/                # Documentación técnica y hallazgos de APIs
-│   └── api_meli_hallazgos.md
+├── docs/                # Documentación técnica y bitácora
+│   ├── bitacora_desarrollo.md    # Línea de tiempo cronológica, hitos y contratiempos
+│   ├── api_meli_hallazgos.md     # Resultados de la auditoría empírica a la API Meli
+│   └── api_meli_guia_tecnica.md   # Arquitectura OAuth 2.0 y directrices OpenPlatform
 ├── notebooks/           # Notebooks Jupyter para experimentación y auditoría
 ├── reports/             # Fichas de oportunidad y reportes ejecutivos
 ├── src/                 # Código fuente modular
