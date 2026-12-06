@@ -1,4 +1,4 @@
-﻿# Registra una tarea programada diaria en Windows para ejecutar src.daily_job a las 8:00 PM (hora Colombia)
+# Registra una tarea programada diaria en Windows para ejecutar src.daily_job a las 8:00 PM (hora Colombia)
 param(
     [string]$TaskName = "MeliArbitrageDailyJob",
     [string]$RunAt = "20:00"
