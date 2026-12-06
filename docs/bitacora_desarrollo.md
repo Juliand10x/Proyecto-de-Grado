@@ -119,10 +119,41 @@ Este documento es el **diario de ingeniería vivo** del proyecto. Registra crono
 
 ---
 
+## 🗓️ Hito 3: Aprobación de App, Bloqueo WAF de CloudFront y Auditoría Real de la API
+* **Fecha:** 5 de Diciembre, 2026
+* **Fase del Roadmap:** Fase 1 (Cierre de exploración empírica con token real)
+* **Objetivo:** Crear la aplicación en Mercado Libre DevCenter, completar la autorización OAuth 2.0 y verificar qué endpoints entrega realmente la API con un token autenticado.
+
+### 🔴 Contratiempos Encontrados y Soluciones:
+* **Obstáculo 3.1: El validador del DevCenter rechazaba `https://localhost/callback` y `mercadolibre.com.co`.**
+  * *Síntoma:* El formulario web arrojaba *"La dirección debe ser válida"*.
+  * *Solución inicial:* `https://127.0.0.1/callback` pasó el validador del formulario y permitió crear la app `ELRAYOTECH Gestion Catalogo` (`App ID: 259790917676548`) con scopes de `Publicación y sincronización`, `Métricas del negocio`, `Ventas y envíos` y `Usuarios`.
+* **Obstáculo 3.2: Error `403 CloudFront` al abrir el enlace de autorización OAuth.**
+  * *Síntoma:* Al intentar autorizar en Chrome con `redirect_uri=https://127.0.0.1/callback`, AWS CloudFront devolvió `403 ERROR - Request blocked`.
+  * *Diagnóstico empírico:* Probando distintas variantes contra `auth.mercadolibre.com.co`, se demostró que el WAF de CloudFront bloquea automáticamente cualquier `redirect_uri` que contenga una dirección IP (`127.0.0.1`), mientras que un dominio real con HTTPS (`https://juliand10x.github.io/callback`) redirige con `HTTP 302` directo al login oficial de Mercado Libre.
+  * *Solución de ingeniería:* Se actualizó el Redirect URI en DevCenter y en `.env` a `https://juliand10x.github.io/callback`, se corrigió `src/meli_client.py` para usar `urllib.parse.urlencode` y se completó exitosamente el flujo OAuth con `src/meli_auth.py`.
+* **Obstáculo 3.3 (Hallazgo Central de Fase 1): `/sites/MCO/search` y `buy_box_winner` están restringidos incluso con token.**
+  * *Síntoma:* Al correr `src/meli_probe.py` autenticado, `/sites/MCO/search` y `/products/{id}/items` devolvieron `HTTP 403` (`forbidden` / `PolicyAgent`), y `/products/{id}` devolvió `buy_box_winner: null`. Además, el scraping web directo redirige a `/gz/account-verification`.
+  * *Impacto positivo:* Validar esto en la Fase 1 evitó construir toda la Fase 2 sobre un endpoint bloqueado.
+
+### 🟢 Pasos Exitosos:
+1. **Asistente OAuth con validación de `state` ([src/meli_auth.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/meli_auth.py)):**
+   * Flujo interactivo completo que genera `state` criptográfico, intercambia el `code` y almacena `MELI_ACCESS_TOKEN` y `MELI_REFRESH_TOKEN` en `.env`.
+   * **Pruebas:** 12 de 12 pruebas unitarias pasando en `pytest`.
+2. **Mapeo Real de Endpoints Disponibles (`HTTP 200 OK`):**
+   * **Tendencias v2:** `/trends/MCO` y `/trends/MCO/MCO1648` funcionan y entregan búsquedas en tendencia en Colombia y Computación.
+   * **Tarifas oficiales dinámicas:** `/sites/MCO/listing_prices` funciona y reveló que la comisión real en Memorias RAM (`MCO1694`) es **15.5% Clásica / 18.5% Premium** (corrigiendo el 13% estimado originalmente).
+   * **Ventas reales para calibración:** `/orders/search?seller={id}` funciona y permite extraer las órdenes históricas de `ELRAYOTECH` para la Fase 3.
+   * **Catálogo técnico:** `/products/search`, `/products/{id}` y `/sites/MCO/domain_discovery/search` funcionan para normalizar especificaciones.
+3. **Documentación Actualizada:**
+   * Se registró la matriz completa y la propuesta de **Arquitectura Híbrida** en [docs/api_meli_hallazgos.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/docs/api_meli_hallazgos.md).
+
+---
+
 ## 📊 Resumen Estadístico al Día de Hoy
 
-* **Fases del Roadmap Completadas:** Fase 0 (100%), Fase 1 (90% - pendiente únicamente de la entrega de credenciales por parte de Mercado Libre).
-* **Pruebas Automatizadas:** 8 pruebas unitarias creadas, 8 pasando (100% efectividad).
+* **Fases del Roadmap Completadas:** Fase 0 (100%), Fase 1 (hallazgos empíricos completados; listo para decisión arquitectónica del revisor final).
+* **Pruebas Automatizadas:** 12 pruebas unitarias creadas, 12 pasando (100% efectividad).
 * **Tablas en Base de Datos:** 6 tablas relacionales con índices creados en `data/meli.db`.
-* **Archivos Documentados:** 6 documentos clave (`ROADMAP.md`, `README.md`, `AGENTS.md`, `config.yaml`, `api_meli_hallazgos.md`, `api_meli_guia_tecnica.md`).
-* **Commits en Git:** 6 commits con formato convencional en la rama `main` de GitHub.
+* **Archivos Documentados:** 7 documentos clave (`ROADMAP.md`, `README.md`, `AGENTS.md`, `config.yaml`, `api_meli_hallazgos.md`, `api_meli_guia_tecnica.md`, `bitacora_desarrollo.md`).
+* **Commits en Git:** Sincronizado en la rama `main` de GitHub.
