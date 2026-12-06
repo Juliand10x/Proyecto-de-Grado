@@ -8,11 +8,13 @@ Implementa el componente Human-in-the-Loop de la Arquitectura Híbrida:
 import argparse
 import csv
 import logging
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from src.database import get_db_connection, init_db
+from src.meli_client import MeliClient
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_CSV_PATH = ROOT_DIR / "data" / "reference_prices.csv"
@@ -218,6 +220,148 @@ def get_price_history(product_key: str, db_path: Optional[Path] = None) -> List[
         conn.close()
 
 
+CSV_COLUMNS = [
+    "product_key",
+    "title",
+    "category_id",
+    "part_number",
+    "ml_url",
+    "observed_price_cop",
+    "min_competitor_price_cop",
+    "is_full",
+    "condition",
+    "curated_by",
+    "source_note",
+    "observed_date",
+]
+
+DEFAULT_PILOT_QUERIES = [
+    ("MCO1694", "kingston fury beast 16gb ddr4 3200"),
+    ("MCO1694", "crucial 16gb ddr4 2666 sodimm"),
+    ("MCO1694", "corsair vengeance lpx 16gb ddr4 2666"),
+    ("MCO1694", "kingston fury beast 16gb ddr5 6000"),
+    ("MCO1694", "crucial 16gb ddr5 5600 sodimm"),
+    ("MCO1694", "teamgroup t force vulcan ddr5 32gb"),
+]
+
+
+def _slugify(text: str, max_len: int = 48) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return slug[:max_len].strip("-")
+
+
+def fetch_pilot_candidates_from_meli(
+    client: MeliClient,
+    queries: Optional[List[tuple]] = None,
+) -> List[Dict[str, str]]:
+    """Consulta el catálogo oficial de Meli para pre-llenar candidatos sin tipear manualmente."""
+    candidates: List[Dict[str, str]] = []
+    seen_keys = set()
+    for cat_id, q in (queries or DEFAULT_PILOT_QUERIES):
+        resp = client.request(
+            "GET",
+            "/products/search",
+            params={"status": "active", "site_id": "MCO", "q": q, "limit": 1},
+        )
+        resp.raise_for_status()
+        results = resp.json().get("results", [])
+        if not results:
+            continue
+
+        prod_id = results[0]["id"]
+        detail_resp = client.request("GET", f"/products/{prod_id}")
+        detail_resp.raise_for_status()
+        detail = detail_resp.json()
+        attrs = {a["id"]: a.get("value_name") for a in detail.get("attributes", [])}
+
+        title = detail.get("name") or q
+        part_number = attrs.get("MODEL") or attrs.get("ALPHANUMERIC_MODEL") or ""
+        key = _slugify(f"ram-{attrs.get('BRAND', '')}-{part_number or q}")
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+
+        search_slug = _slugify(part_number or title, max_len=60)
+        candidates.append({
+            "product_key": key,
+            "title": title,
+            "category_id": cat_id,
+            "part_number": part_number,
+            "ml_url": f"https://listado.mercadolibre.com.co/{search_slug}",
+            "catalog_product_id": prod_id,
+        })
+    return candidates
+
+
+def append_record_to_csv(record: Dict[str, Any], csv_path: Optional[Path] = None) -> None:
+    """Agrega una fila validada a data/reference_prices.csv manteniendo encabezados."""
+    path = csv_path or DEFAULT_CSV_PATH
+    path.parent.mkdir(parents=True, exist_ok=True)
+    file_exists = path.exists() and path.stat().st_size > 0
+
+    clean = validate_reference_record(record)
+    row = {
+        **clean,
+        "part_number": clean["part_number"] or "",
+        "ml_url": clean["ml_url"] or "",
+        "min_competitor_price_cop": (
+            clean["min_competitor_price_cop"] if clean["min_competitor_price_cop"] is not None else ""
+        ),
+        "is_full": "si" if clean["is_full"] else "no",
+        "source_note": clean["source_note"] or "",
+    }
+    with open(path, "a", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS)
+        if not file_exists:
+            writer.writeheader()
+        writer.writerow(row)
+
+
+def run_wizard(csv_path: Optional[Path] = None, db_path: Optional[Path] = None) -> int:
+    """Asistente rápido: pre-llena desde API Meli y solo pide precio + Full por producto."""
+    env_path = ROOT_DIR / ".env"
+    client = MeliClient(env_path=env_path if env_path.exists() else None)
+    print("\nConsultando modelos reales en el catálogo oficial de Mercado Libre...")
+    candidates = fetch_pilot_candidates_from_meli(client)
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    saved = 0
+
+    print(f"Se encontraron {len(candidates)} modelos piloto. Enter vacío salta un producto.\n")
+    for idx, cand in enumerate(candidates, start=1):
+        print(f"[{idx}/{len(candidates)}] {cand['title']} (Parte: {cand['part_number'] or 'N/A'})")
+        print(f"    Ver en Meli: {cand['ml_url']}")
+        price_raw = input("    Precio observado COP (Enter para saltar): ").strip()
+        if not price_raw:
+            continue
+
+        min_raw = input("    Precio mínimo competidor COP (Enter = igual): ").strip()
+        full_raw = input("    ¿Líder en Full? (s/N): ").strip().lower()
+
+        record = {
+            "product_key": cand["product_key"],
+            "title": cand["title"],
+            "category_id": cand["category_id"],
+            "part_number": cand["part_number"],
+            "ml_url": cand["ml_url"],
+            "observed_price_cop": float(price_raw.replace(".", "").replace(",", "")),
+            "min_competitor_price_cop": (
+                float(min_raw.replace(".", "").replace(",", "")) if min_raw else float(price_raw.replace(".", "").replace(",", ""))
+            ),
+            "is_full": full_raw in ("s", "si", "sí", "1", "y"),
+            "condition": "new",
+            "curated_by": "julian",
+            "source_note": f"Catalog {cand['catalog_product_id']}",
+            "observed_date": today_str,
+        }
+        if add_reference_price(record, db_path=db_path):
+            append_record_to_csv(record, csv_path=csv_path)
+            saved += 1
+            print("    ✅ Guardado.\n")
+
+    print(f"\nListo: {saved} referencias guardadas en SQLite y {csv_path or DEFAULT_CSV_PATH}.")
+    return saved
+
+
 def _main() -> None:
     parser = argparse.ArgumentParser(description="Gestión de precios de referencia locales (MCO).")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -242,10 +386,13 @@ def _main() -> None:
     )
 
     sub.add_parser("list", help="Muestra los últimos precios de referencia registrados.")
+    sub.add_parser("wizard", help="Asistente rápido pre-llenado desde el catálogo oficial de Meli.")
 
     args = parser.parse_args()
     if args.command == "import":
         print(import_reference_prices_csv(csv_path=args.csv))
+    elif args.command == "wizard":
+        run_wizard()
     elif args.command == "add":
         created = add_reference_price({
             "product_key": args.key,
