@@ -30,6 +30,10 @@ reports/*.xlsx
 reports/*.csv
 !reports/.gitkeep
 
+# Logs de ejecución diaria
+logs/
+*.log
+
 # IDEs
 .vscode/
 .idea/
