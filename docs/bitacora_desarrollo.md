@@ -171,7 +171,7 @@ Este documento es el **diario de ingeniería vivo** del proyecto. Registra crono
 4. **Flujo Curado de Precios de Referencia ([src/reference_prices.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/reference_prices.py), [src/capture_bridge.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/capture_bridge.py)):**
    * Plantilla `data/reference_prices.csv` + CLI (`import`, `add`, `list`, `wizard` pre-llenado desde el catálogo oficial de Meli).
    * Puente de captura 1-clic con Bookmarklet en Chrome (`127.0.0.1:8765`) como respaldo local inmediato.
-   * **Canasta piloto cargada (Propuesta 2 vía Chrome DevTools):** Tras habilitar `Allow remote debugging` en Chrome (`127.0.0.1:9222`), se verificaron e insertaron **9 referencias reales de hardware PC (condición Nuevo: 6 Memorias RAM + 3 SSDs NVMe 1TB)** en `data/reference_prices.csv` y `data/meli.db`.
+   * **Canasta piloto cargada (Propuesta 2 vía Chrome DevTools):** Tras habilitar `Allow remote debugging` en Chrome (`127.0.0.1:9222`), se verificaron e insertaron **14 referencias reales de hardware PC (condición Nuevo: 6 Memorias RAM, 4 SSDs NVMe 1TB, 2 Monitores, 1 Procesador Ryzen y 1 Tarjeta Wi-Fi 6)** en `data/reference_prices.csv` y `data/meli.db`.
 5. **Orquestador Diario y Automatización ([src/daily_job.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/daily_job.py), [scripts/register_daily_task.ps1](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/scripts/register_daily_task.ps1)):**
    * Tarea programada `MeliArbitrageDailyJob` registrada en Windows + logs rotativos en `logs/daily_job.log`.
    * **Pruebas:** **30 de 30 pruebas unitarias pasando** en `pytest`.
@@ -180,7 +180,7 @@ Este documento es el **diario de ingeniería vivo** del proyecto. Registra crono
 
 ## 📊 Resumen Estadístico al Día de Hoy
 
-* **Fases del Roadmap:** Fase 0 (100%), Fase 1 (100%), Fase 2 (código completo, tarea diaria registrada y 9 referencias piloto reales cargadas — en curso la ventana de 5 días continuos).
+* **Fases del Roadmap:** Fase 0 (100%), Fase 1 (100%), Fase 2 (código completo, tarea diaria registrada y 14 referencias piloto reales cargadas — en curso la ventana de 5 días continuos).
 * **Pruebas Automatizadas:** 30 pruebas unitarias creadas, 30 pasando (100% efectividad).
-* **Tablas en Base de Datos:** 11 tablas relacionales e históricas en `data/meli.db` (8.400 registros de TRM + 9 referencias piloto de hardware PC cargadas).
+* **Tablas en Base de Datos:** 11 tablas relacionales e históricas en `data/meli.db` (8.400 registros de TRM + 14 referencias piloto de hardware PC cargadas).
 * **Commits en Git:** Sincronizado en la rama `main` de GitHub.
