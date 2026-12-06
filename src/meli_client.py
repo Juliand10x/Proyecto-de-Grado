@@ -8,10 +8,11 @@ y soporte para endpoints de catálogo, búsqueda y usuarios de prueba.
 import os
 import time
 import logging
+from pathlib import Path
 from typing import Any, Dict, Optional
 from urllib.parse import urlencode
 import requests
-from dotenv import load_dotenv
+from dotenv import load_dotenv, set_key
 
 # Cargar variables de entorno
 load_dotenv()
@@ -35,6 +36,7 @@ class MeliClient:
         access_token: Optional[str] = None,
         refresh_token: Optional[str] = None,
         timeout: int = 15,
+        env_path: Optional[Path] = None,
     ):
         self.app_id = app_id or os.getenv("MELI_APP_ID", "")
         self.secret_key = secret_key or os.getenv("MELI_SECRET_KEY", "")
@@ -42,7 +44,17 @@ class MeliClient:
         self.access_token = access_token or os.getenv("MELI_ACCESS_TOKEN", "")
         self.refresh_token = refresh_token or os.getenv("MELI_REFRESH_TOKEN", "")
         self.timeout = timeout
+        self.env_path = env_path
         self.session = requests.Session()
+
+    def _persist_tokens(self) -> None:
+        """Persiste los tokens renovados en .env si se configuró env_path."""
+        if not self.env_path:
+            return
+        if self.access_token:
+            set_key(str(self.env_path), "MELI_ACCESS_TOKEN", self.access_token)
+        if self.refresh_token:
+            set_key(str(self.env_path), "MELI_REFRESH_TOKEN", self.refresh_token)
 
     def get_authorization_url(self, state: Optional[str] = None) -> str:
         """Genera la URL oficial para que el usuario inicie sesión y autorice la app."""
@@ -91,6 +103,7 @@ class MeliClient:
 
         self.access_token = data.get("access_token", "")
         self.refresh_token = data.get("refresh_token", "")
+        self._persist_tokens()
         logger.info("Access token renovado automáticamente con éxito.")
         return data
 

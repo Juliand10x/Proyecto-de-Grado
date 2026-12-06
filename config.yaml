@@ -25,6 +25,19 @@ mercadolibre:
   fixed_fee_cop: 3500            # Costo fijo aproximado por venta baja
   free_shipping_min_cop: 90000   # A partir de este valor se exige envío gratis (asumido por vendedor)
   default_shipping_cost_cop: 18000 # Costo promedio de Mercado Envíos asumido
+  trends_categories:
+    - ""                         # Tendencias generales Colombia (/trends/MCO)
+    - "MCO1648"                  # Computación (/trends/MCO/MCO1648)
+  tracked_categories:
+    - "MCO1694"                  # Memorias RAM
+    - "MCO430796"                # Discos y Accesorios (SSD/HDD)
+    - "MCO1693"                  # Procesadores
+    - "MCO447778"                # Accesorios para PC Gaming
+    - "MCO1648"                  # Computación (raíz)
+  fee_quote_reference_prices_cop:
+    - 150000
+    - 250000
+    - 500000
 
 logistics:
   courier_rate_per_lb_cop: 18000 # Tarifa estándar de casillero en Miami por libra
