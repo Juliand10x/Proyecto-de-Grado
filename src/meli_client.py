@@ -37,7 +37,7 @@ class MeliClient:
     ):
         self.app_id = app_id or os.getenv("MELI_APP_ID", "")
         self.secret_key = secret_key or os.getenv("MELI_SECRET_KEY", "")
-        self.redirect_uri = redirect_uri or os.getenv("MELI_REDIRECT_URI", "https://localhost/callback")
+        self.redirect_uri = redirect_uri or os.getenv("MELI_REDIRECT_URI", "https://127.0.0.1/callback")
         self.access_token = access_token or os.getenv("MELI_ACCESS_TOKEN", "")
         self.refresh_token = refresh_token or os.getenv("MELI_REFRESH_TOKEN", "")
         self.timeout = timeout

@@ -1,20 +1,22 @@
 """
 Script de auditoría y exploración empírica de la API de Mercado Libre Colombia (MCO).
-Prueba endpoint por endpoint sin token para verificar qué datos entrega realmente
-y guarda las respuestas crudas en data/raw/ con marca de tiempo ISO.
+Prueba endpoint por endpoint (con o sin token según el .env local) para verificar
+qué datos entrega realmente y guarda las respuestas crudas en data/raw/ con timestamp ISO.
 """
 
 import json
 import logging
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
-import requests
+from dotenv import load_dotenv
+
+from src.meli_client import MeliClient
+
+load_dotenv()
 
 RAW_DIR = Path(__file__).resolve().parent.parent / "data" / "raw"
-DOCS_DIR = Path(__file__).resolve().parent.parent / "docs"
-
-BASE_URL = "https://api.mercadolibre.com"
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
@@ -31,97 +33,143 @@ def save_raw_response(endpoint_name: str, data: Any) -> Path:
     return filepath
 
 
-def probe_endpoint(name: str, url: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """Ejecuta una petición GET y analiza el status code, headers y payload."""
-    logging.info(f"Probando endpoint [{name}]: {url}")
+def probe_endpoint(
+    client: MeliClient,
+    name: str,
+    endpoint: str,
+    params: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Ejecuta una petición GET y analiza el status code, headers de cuota y payload."""
+    logging.info(f"Probando endpoint [{name}]: {endpoint}")
     try:
-        response = requests.get(url, params=params, timeout=12)
+        response = client.request("GET", endpoint, params=params)
         status_code = response.status_code
         try:
             body = response.json()
         except Exception:
             body = {"raw_text": response.text[:500]}
 
+        rate_headers = {
+            k: v for k, v in response.headers.items()
+            if "ratelimit" in k.lower() or "retry" in k.lower()
+        }
+
         saved_file = save_raw_response(name, {
             "probe_name": name,
-            "url": url,
+            "endpoint": endpoint,
             "params": params,
+            "authenticated": bool(client.access_token),
             "status_code": status_code,
-            "headers": dict(response.headers),
-            "body": body
+            "rate_headers": rate_headers,
+            "body": body,
         })
 
         return {
             "name": name,
-            "url": url,
+            "endpoint": endpoint,
             "status_code": status_code,
-            "works_without_token": status_code == 200,
+            "ok": status_code == 200,
+            "rate_headers": rate_headers,
             "file": saved_file.name,
-            "body": body
+            "body": body,
         }
     except Exception as e:
         logging.error(f"Error al probar {name}: {e}")
         return {
             "name": name,
-            "url": url,
+            "endpoint": endpoint,
             "status_code": 0,
-            "works_without_token": False,
-            "error": str(e)
+            "ok": False,
+            "error": str(e),
         }
+
+
+def inspect_search_fields(search_body: Dict[str, Any]) -> Dict[str, Any]:
+    """Resume la presencia real de campos clave de negocio en la respuesta de búsqueda."""
+    results = search_body.get("results", [])
+    if not results:
+        return {"count": 0}
+
+    sample = results[0]
+    seller = sample.get("seller", {}) or {}
+    shipping = sample.get("shipping", {}) or {}
+
+    return {
+        "count": len(results),
+        "total_paging": search_body.get("paging", {}).get("total"),
+        "has_sold_quantity": "sold_quantity" in sample,
+        "sold_quantity_sample": sample.get("sold_quantity"),
+        "has_available_quantity": "available_quantity" in sample,
+        "has_original_price": "original_price" in sample,
+        "logistic_type_sample": shipping.get("logistic_type"),
+        "free_shipping_sample": shipping.get("free_shipping"),
+        "seller_id_sample": seller.get("id"),
+        "seller_has_reputation": "seller_reputation" in seller,
+    }
 
 
 def run_full_probe() -> Dict[str, Any]:
     """Ejecuta la batería de pruebas sobre los endpoints clave de Mercado Libre Colombia."""
-    results = {}
+    client = MeliClient(
+        access_token=os.getenv("MELI_ACCESS_TOKEN", ""),
+        refresh_token=os.getenv("MELI_REFRESH_TOKEN", ""),
+    )
+    results: Dict[str, Any] = {}
 
-    # 1. Búsqueda por término (Memorias RAM)
+    if client.access_token:
+        results["users_me"] = probe_endpoint(client, "users_me", "/users/me")
+
+    results["search_ram_category"] = probe_endpoint(
+        client,
+        "search_ram_cat",
+        "/sites/MCO/search",
+        params={"category": "MCO1694", "limit": 5},
+    )
+
     results["search_keyword"] = probe_endpoint(
-        "search_ram",
-        f"{BASE_URL}/sites/MCO/search",
-        params={"q": "memoria ram ddr4 16gb", "limit": 5}
+        client,
+        "search_ram_kw",
+        "/sites/MCO/search",
+        params={"q": "memoria ram ddr4 16gb", "limit": 5},
     )
 
-    # 2. Categorías del sitio MCO
-    results["site_categories"] = probe_endpoint(
-        "site_categories",
-        f"{BASE_URL}/sites/MCO/categories"
-    )
+    results["site_categories"] = probe_endpoint(client, "site_categories", "/sites/MCO/categories")
+    results["category_detail"] = probe_endpoint(client, "category_computacion", "/categories/MCO1648")
+    results["trends_mco"] = probe_endpoint(client, "trends_mco", "/trends/MCO")
+    results["trends_computacion"] = probe_endpoint(client, "trends_computacion", "/trends/MCO/MCO1648")
 
-    # 3. Detalle de categoría Computación (MCO1648)
-    results["category_detail"] = probe_endpoint(
-        "category_computacion",
-        f"{BASE_URL}/categories/MCO1648"
-    )
+    # Si alguna búsqueda devolvió ítems, inspeccionar /items/{id} y /users/{seller_id}
+    first_item = None
+    for key in ("search_ram_category", "search_keyword"):
+        body = results[key].get("body", {})
+        if isinstance(body, dict) and body.get("results"):
+            first_item = body["results"][0]
+            break
 
-    # 4. Tendencias de búsqueda en Colombia
-    results["trends"] = probe_endpoint(
-        "trends",
-        f"{BASE_URL}/sites/MCO/trends/search"
-    )
+    if first_item and first_item.get("id"):
+        item_id = first_item["id"]
+        results["item_detail"] = probe_endpoint(client, f"item_{item_id}", f"/items/{item_id}")
 
-    # 5. Detalle de un producto específico (si la búsqueda arrojó resultados)
-    first_item_id = None
-    search_body = results["search_keyword"].get("body", {})
-    if isinstance(search_body, dict) and "results" in search_body and len(search_body["results"]) > 0:
-        first_item_id = search_body["results"][0].get("id")
-
-    if first_item_id:
-        results["item_detail"] = probe_endpoint(
-            f"item_{first_item_id}",
-            f"{BASE_URL}/items/{first_item_id}"
-        )
+        seller_id = (first_item.get("seller") or {}).get("id")
+        if seller_id:
+            results["seller_detail"] = probe_endpoint(client, f"seller_{seller_id}", f"/users/{seller_id}")
     else:
-        results["item_detail"] = {"note": "No se pudo obtener un ID de producto de la búsqueda."}
+        results["item_detail"] = {"status_code": None, "ok": False, "note": "Sin ítem de búsqueda disponible."}
 
     return results
 
 
 if __name__ == "__main__":
     probe_summary = run_full_probe()
-    print("\n" + "=" * 50)
-    print("RESUMEN DE AUDITORÍA DE LA API DE MERCADO LIBRE:")
+    print("\n" + "=" * 60)
+    print("RESUMEN DE AUDITORÍA DE LA API DE MERCADO LIBRE (MCO):")
     for key, res in probe_summary.items():
         status = res.get("status_code", "N/A")
-        works = "✅ Sí (Público)" if res.get("works_without_token") else "❌ No (Requiere Token / Bloqueado)"
-        print(f"- {key}: HTTP {status} -> {works}")
-    print("=" * 50)
+        mark = "✅ HTTP 200 OK" if res.get("ok") else f"❌ HTTP {status}"
+        print(f"- {key}: {mark}")
+
+    for search_key in ("search_ram_category", "search_keyword"):
+        if probe_summary.get(search_key, {}).get("ok"):
+            summary = inspect_search_fields(probe_summary[search_key]["body"])
+            print(f"\nCampos detectados en {search_key}: {summary}")
+    print("=" * 60)
