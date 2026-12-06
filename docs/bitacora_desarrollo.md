@@ -168,17 +168,19 @@ Este documento es el **diario de ingeniería vivo** del proyecto. Registra crono
 3. **Colector Diario de Mercado Libre ([src/collect_meli.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/collect_meli.py)):**
    * Se añadió persistencia automática de `access_token` y `refresh_token` rotados en `.env` dentro de `MeliClient`.
    * Primera corrida real ejecutada con éxito: **100 tendencias** (`MCO` y `MCO1648`), **5 snapshots de categorías**, **12 cotizaciones de tarifas** y **2 publicaciones propias** sincronizadas en `data/meli.db`.
-4. **Flujo Curado de Precios de Referencia ([src/reference_prices.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/reference_prices.py)):**
-   * Plantilla `data/reference_prices.csv` + CLI (`import`, `add`, `list`) que valida condición `new`, precios positivos y conserva historial completo sin sobrescritura.
+4. **Flujo Curado de Precios de Referencia ([src/reference_prices.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/reference_prices.py), [src/capture_bridge.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/capture_bridge.py)):**
+   * Plantilla `data/reference_prices.csv` + CLI (`import`, `add`, `list`, `wizard` pre-llenado desde el catálogo oficial de Meli).
+   * Puente de captura 1-clic con Bookmarklet en Chrome (`127.0.0.1:8765`) como respaldo local inmediato.
+   * **Canasta piloto cargada (Propuesta 2 vía Chrome DevTools):** Tras habilitar `Allow remote debugging` en Chrome (`127.0.0.1:9222`), se verificaron e insertaron **6 referencias reales de Memorias RAM (condición Nuevo)** en `data/reference_prices.csv` y `data/meli.db`.
 5. **Orquestador Diario y Automatización ([src/daily_job.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/daily_job.py), [scripts/register_daily_task.ps1](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/scripts/register_daily_task.ps1)):**
-   * Ejecución modular con aislamiento de fallos por fuente y logs rotativos en `logs/daily_job.log`.
-   * **Pruebas:** **25 de 25 pruebas unitarias pasando** en `pytest`.
+   * Tarea programada `MeliArbitrageDailyJob` registrada en Windows + logs rotativos en `logs/daily_job.log`.
+   * **Pruebas:** **30 de 30 pruebas unitarias pasando** en `pytest`.
 
 ---
 
 ## 📊 Resumen Estadístico al Día de Hoy
 
-* **Fases del Roadmap:** Fase 0 (100%), Fase 1 (100%), Fase 2 (código completo y primera corrida real exitosa — en validación de 5 días continuos + canasta piloto `reference_prices`).
-* **Pruebas Automatizadas:** 25 pruebas unitarias creadas, 25 pasando (100% efectividad).
-* **Tablas en Base de Datos:** 11 tablas relacionales e históricas en `data/meli.db` (8.400 registros de TRM cargados).
+* **Fases del Roadmap:** Fase 0 (100%), Fase 1 (100%), Fase 2 (código completo, tarea diaria registrada y 6 referencias piloto reales cargadas — en curso la ventana de 5 días continuos).
+* **Pruebas Automatizadas:** 30 pruebas unitarias creadas, 30 pasando (100% efectividad).
+* **Tablas en Base de Datos:** 11 tablas relacionales e históricas en `data/meli.db` (8.400 registros de TRM + 6 referencias piloto de RAM cargadas).
 * **Commits en Git:** Sincronizado en la rama `main` de GitHub.

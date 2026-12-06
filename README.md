@@ -66,7 +66,8 @@ Consultar [ROADMAP.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Li
 │   ├── meli_probe.py    # Auditoría empírica endpoint por endpoint
 │   ├── currency.py      # Motor de TRM oficial (datos.gov.co) en fx_rates
 │   ├── collect_meli.py  # Captura diaria de tendencias, categorías, tarifas y propios
-│   ├── reference_prices.py # Registro curado append-only de precios competidores
+│   ├── reference_prices.py # Registro curado append-only de precios competidores + wizard
+│   ├── capture_bridge.py   # Puente local 1-clic (Bookmarklet Chrome) de respaldo
 │   └── daily_job.py     # Orquestador diario con logging rotativo
 └── tests/               # Pruebas unitarias automatizadas con pytest
     ├── test_smoke.py
@@ -76,6 +77,7 @@ Consultar [ROADMAP.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Li
     ├── test_currency.py
     ├── test_collect_meli.py
     ├── test_reference_prices.py
+    ├── test_capture_bridge.py
     └── test_daily_job.py
 ```
 
