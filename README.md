@@ -26,8 +26,8 @@ El sistema asume el rol de **Copiloto Analítico**: monitorea el mercado local, 
 ## 🗺️ Hoja de Ruta (Plan Maestro)
 Consultar [ROADMAP.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/ROADMAP.md) para el detalle de cada fase y [docs/bitacora_desarrollo.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/docs/bitacora_desarrollo.md) para la línea de tiempo técnica:
 * **Fase 1 (Completada — en revisión):** Refuerzo de la base, esquema SQLite, cliente OAuth 2.0 y auditoría empírica de la API de Mercado Libre.
-  * *Conclusión clave:* La API entrega tendencias (`/trends/MCO`), catálogo técnico (`/products/search`), tarifas exactas de comisión (`/sites/MCO/listing_prices`: **15.5% Clásica / 18.5% Premium** en computación) y ventas propias (`/orders/search`), pero restringe precios de competidores (`403` en `/sites/MCO/search` y `buy_box_winner: null`). Se define una **Arquitectura Híbrida (Human-in-the-Loop)** sin scraping evasivo.
-* **Fase 2 (Siguiente):** Captura diaria automatizada de tendencias, catálogo y TRM oficial (`datos.gov.co`).
+  * *Conclusión clave:* La API entrega tendencias (`/trends/MCO`), catálogo técnico (`/products/search`), cotizaciones dinámicas de comisión (`/sites/MCO/listing_prices`) y ventas propias (`/orders/search`), pero restringe precios de competidores (`403` en `/sites/MCO/search` y `buy_box_winner: null`). Se adopta una **Arquitectura Híbrida (*Human-in-the-Loop*)** sin scraping evasivo.
+* **Fase 2 (Siguiente tras aprobación):** Captura diaria automática de TRM (`datos.gov.co`) y señales Meli (tendencias, catálogo, propios) + flujo curado de precios de referencia competidores en Colombia (`reference_prices`).
 * **Fase 3:** Calculadora de costo puesto en Colombia, calibración con ventas reales y TRM de quiebre.
 * **Fase 4:** Lado de costos (Amazon/eBay), emparejamiento curado y Ficha de Oportunidad.
 * **Fase 5:** Panel en Streamlit, alertas en Telegram y reglas del dólar con backtesting.

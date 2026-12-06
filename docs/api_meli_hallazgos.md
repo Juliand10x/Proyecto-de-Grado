@@ -1,6 +1,6 @@
 # 🔍 Hallazgos de Auditoría: API de Mercado Libre Colombia (MCO)
 
-**Última actualización:** 2026-12-05  
+**Última actualización:** 2026-12-05 (hora local Colombia `UTC-5`; respuestas crudas almacenadas en `UTC` `2026-12-06T01:00Z`)  
 **Entorno de prueba:** Python 3.11 / `MeliClient` OAuth 2.0 (`ELRAYOTECH`, App ID `259790917676548`)  
 **Objetivo de Fase 1:** Verificar empíricamente qué datos entrega realmente la API de Mercado Libre Colombia (sin token y con token OAuth 2.0 real) para decidir la arquitectura de captura antes de construir la Fase 2.
 
@@ -22,8 +22,8 @@ A cambio, la API autenticada entrega información estructural, de demanda macro,
 
 * **Tendencias reales de búsqueda en Colombia:** `/trends/MCO` (general, para el futuro radar de productos estrella) y `/trends/MCO/MCO1648` (específico de Computación: ej. `"pasta termica"`, `"pantalla portatil"`, `"memoria ram teamgroup t force 32gb 3200mhz"`, `"rtx 5050"`).
 * **Catálogo maestro y especificaciones técnicas:** `/products/search?status=active&site_id=MCO&q=...` y `/products/{id}` entregan marca, modelo, familia, atributos técnicos y `domain_id`.
-* **Comisiones oficiales exactas en COP:** `/sites/MCO/listing_prices?price=...&category_id=...` devuelve la comisión exacta y el cargo fijo oficial.
-  * *Hallazgo financiero clave:* Para Memorias RAM (`MCO1694`), Discos (`MCO430796`) y Computación (`MCO1648`), la comisión oficial verificada es **15.5% en Clásica** y **18.5% en Premium** (se actualizó `config.yaml` desde el 13% estimado originalmente). Al consultar precios bajos (\$60.000, \$90.000 y \$100.000 COP), el endpoint reportó `fixed_fee: 0` (por confirmar en Fase 3 contra las órdenes reales si existen recargos adicionales de envío o retenciones).
+* **Comisiones oficiales dinámicas en COP:** `/sites/MCO/listing_prices?price=...&category_id=...` devuelve la comisión y cargo fijo oficial para una combinación puntual de categoría, precio y tipo de publicación.
+  * *Hallazgo financiero clave:* En las consultas puntuales realizadas para Memorias RAM (`MCO1694`), Discos (`MCO430796`) y Computación (`MCO1648`) a precios de prueba (\$60.000, \$90.000, \$100.000 y \$200.000 COP), la tarifa reportada fue **15.5% en Clásica** y **18.5% en Premium** (con `fixed_fee: 0` en ese rango). **Importante:** estas cifras no deben asumirse como regla universal para toda categoría, precio o modalidad; sirven solo como referencia de respaldo en `config.yaml`, y en la Fase 3 la calculadora consultará `/sites/MCO/listing_prices` por cada escenario evaluado (validando contra las órdenes reales si existen costos fijos, envío o retenciones adicionales).
 * **Árbol completo de categorías y atributos:** `/sites/MCO/categories`, `/categories/{id}`, `/categories/{id}/attributes`, `/sites/MCO/domain_discovery/search`.
 * **Datos propios del vendedor (`ELRAYOTECH`):** `/users/me`, `/users/{id}/items/search`, `/items/{my_item_id}` (sí incluye `sold_quantity` propio) y **`/orders/search?seller={my_id}`** (permite recuperar las ventas reales históricas para calibrar la Fase 3).
 
@@ -71,7 +71,9 @@ A cambio, la API autenticada entrega información estructural, de demanda macro,
 
 ## 📁 Registro de Datos Crudos Guardados (`data/raw/`)
 
-Todas las respuestas crudas quedaron almacenadas con timestamp UTC en `data/raw/` (cumpliendo la Regla 6), incluyendo entre otras:
+> **Nota sobre reproducibilidad y zona horaria:** Por la Regla 6 y `.gitignore`, los archivos de `data/raw/` residen únicamente en el entorno local (no se suben a GitHub). Sus nombres usan timestamp ISO en **UTC** (sufijo `Z`): la auditoría ejecutada el **2026-12-05 entre las 20:00 y 20:13 hora Colombia (`UTC-5`)** corresponde a **`2026-12-06T01:00Z`–`01:13Z` UTC**.
+
+Principales archivos crudos almacenados localmente:
 * `meli_raw_users_me_20261206T010050Z.json`
 * `meli_raw_search_ram_cat_20261206T010050Z.json`
 * `meli_raw_site_categories_20261206T010051Z.json`
