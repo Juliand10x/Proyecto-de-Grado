@@ -9,6 +9,7 @@ import os
 import time
 import logging
 from typing import Any, Dict, Optional
+from urllib.parse import urlencode
 import requests
 from dotenv import load_dotenv
 
@@ -37,7 +38,7 @@ class MeliClient:
     ):
         self.app_id = app_id or os.getenv("MELI_APP_ID", "")
         self.secret_key = secret_key or os.getenv("MELI_SECRET_KEY", "")
-        self.redirect_uri = redirect_uri or os.getenv("MELI_REDIRECT_URI", "https://127.0.0.1/callback")
+        self.redirect_uri = redirect_uri or os.getenv("MELI_REDIRECT_URI", "https://juliand10x.github.io/callback")
         self.access_token = access_token or os.getenv("MELI_ACCESS_TOKEN", "")
         self.refresh_token = refresh_token or os.getenv("MELI_REFRESH_TOKEN", "")
         self.timeout = timeout
@@ -52,9 +53,8 @@ class MeliClient:
         ]
         if state:
             params.append(("state", state))
-        
-        query_string = "&".join(f"{k}={v}" for k, v in params)
-        return f"{self.AUTH_URL}?{query_string}"
+
+        return f"{self.AUTH_URL}?{urlencode(params)}"
 
     def exchange_code_for_token(self, code: str) -> Dict[str, Any]:
         """Intercambia el código temporal de autorización por un access_token y refresh_token."""

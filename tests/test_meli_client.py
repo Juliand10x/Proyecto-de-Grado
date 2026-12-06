@@ -4,6 +4,7 @@ Utiliza mocks para validar el flujo OAuth 2.0, refresh token y manejo de errores
 """
 
 from unittest.mock import MagicMock, patch
+from urllib.parse import parse_qs, urlparse
 import pytest
 import requests
 from src.meli_client import MeliClient
@@ -15,7 +16,7 @@ def meli_client():
     return MeliClient(
         app_id="123456789",
         secret_key="secret_xyz",
-        redirect_uri="https://localhost/callback",
+        redirect_uri="https://juliand10x.github.io/callback",
         access_token="APP_USR-test-token",
         refresh_token="TG-test-refresh",
     )
@@ -24,11 +25,13 @@ def meli_client():
 def test_get_authorization_url(meli_client):
     """Verifica la construcción de la URL de autorización OAuth."""
     url = meli_client.get_authorization_url(state="secure_state_123")
-    assert "https://auth.mercadolibre.com.co/authorization" in url
-    assert "client_id=123456789" in url
-    assert "redirect_uri=https://localhost/callback" in url
-    assert "response_type=code" in url
-    assert "state=secure_state_123" in url
+    parsed = urlparse(url)
+    qs = parse_qs(parsed.query)
+    assert url.startswith("https://auth.mercadolibre.com.co/authorization")
+    assert qs["client_id"] == ["123456789"]
+    assert qs["redirect_uri"] == ["https://juliand10x.github.io/callback"]
+    assert qs["response_type"] == ["code"]
+    assert qs["state"] == ["secure_state_123"]
 
 
 def test_exchange_code_for_token(meli_client):

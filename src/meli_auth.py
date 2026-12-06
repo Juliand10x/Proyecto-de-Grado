@@ -51,7 +51,7 @@ def run_auth_flow() -> None:
 
     app_id = os.getenv("MELI_APP_ID", "").strip()
     secret_key = os.getenv("MELI_SECRET_KEY", "").strip()
-    redirect_uri = os.getenv("MELI_REDIRECT_URI", "https://127.0.0.1/callback").strip()
+    redirect_uri = os.getenv("MELI_REDIRECT_URI", "https://juliand10x.github.io/callback").strip()
 
     if not app_id or "aqui" in app_id.lower():
         raise RuntimeError("Configura MELI_APP_ID en tu archivo .env antes de continuar.")
@@ -67,8 +67,8 @@ def run_auth_flow() -> None:
     print("=" * 70)
     print("1. Abre este enlace en tu navegador (con tu sesión de ELRAYOTECH abierta):\n")
     print(f"   {auth_url}\n")
-    print("2. Haz clic en 'Permitir'. El navegador te redirigirá a https://127.0.0.1/callback?code=...")
-    print("   (Es normal si el navegador dice que no puede cargar la página).")
+    print(f"2. Haz clic en 'Permitir'. El navegador te redirigirá a {redirect_uri}?code=...")
+    print("   (Es normal si la página muestra un 404).")
     print("3. Copia TODA la URL de la barra de direcciones y pégala aquí abajo.\n")
 
     user_input = input("Pega la URL completa (o solo el code): ")
