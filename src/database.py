@@ -1,12 +1,9 @@
 """
 Módulo de inicialización y gestión de la base de datos SQLite (data/meli.db).
-Crea y gestiona las 6 tablas esenciales del proyecto:
-- ml_listings
-- source_products
-- product_matches
-- fx_rates
-- opportunities
-- orders
+Crea y gestiona las tablas del proyecto:
+- Fase 1: ml_listings, source_products, product_matches, fx_rates, opportunities, orders
+- Fase 2 (Arquitectura Híbrida): meli_trends, meli_category_snapshots,
+  reference_prices, listing_fee_quotes, ml_listing_snapshots
 """
 
 import sqlite3
@@ -119,11 +116,87 @@ CREATE TABLE IF NOT EXISTS orders (
     notes TEXT
 );
 
+-- 7. Histórico diario de tendencias de búsqueda en Mercado Libre (Fase 2)
+CREATE TABLE IF NOT EXISTS meli_trends (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    site_id TEXT NOT NULL DEFAULT 'MCO',
+    category_id TEXT NOT NULL DEFAULT '', -- '' para país general, o 'MCO1648', etc.
+    rank INTEGER NOT NULL,
+    keyword TEXT NOT NULL,
+    url TEXT,
+    captured_date TEXT NOT NULL,          -- YYYY-MM-DD (UTC)
+    captured_at TEXT NOT NULL,            -- ISO UTC timestamp (...Z)
+    UNIQUE(site_id, category_id, captured_date, rank)
+);
+
+-- 8. Histórico diario de volumen por categoría en Mercado Libre (Fase 2)
+CREATE TABLE IF NOT EXISTS meli_category_snapshots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    category_id TEXT NOT NULL,
+    category_name TEXT NOT NULL,
+    total_items INTEGER NOT NULL,
+    captured_date TEXT NOT NULL,          -- YYYY-MM-DD (UTC)
+    captured_at TEXT NOT NULL,            -- ISO UTC timestamp (...Z)
+    UNIQUE(category_id, captured_date)
+);
+
+-- 9. Precios de referencia locales curados manualmente sin sobrescritura (Fase 2)
+CREATE TABLE IF NOT EXISTS reference_prices (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_key TEXT NOT NULL,
+    title TEXT NOT NULL,
+    category_id TEXT NOT NULL,
+    part_number TEXT,
+    ml_url TEXT,
+    observed_price_cop REAL NOT NULL,
+    min_competitor_price_cop REAL,
+    is_full INTEGER NOT NULL DEFAULT 0,
+    condition TEXT NOT NULL DEFAULT 'new',
+    curated_by TEXT NOT NULL DEFAULT 'julian',
+    source_note TEXT,
+    observed_date TEXT NOT NULL,          -- YYYY-MM-DD
+    created_at TEXT NOT NULL              -- ISO UTC timestamp (...Z)
+);
+
+-- 10. Cotizaciones dinámicas de comisiones de Mercado Libre por escenario (Fase 2)
+CREATE TABLE IF NOT EXISTS listing_fee_quotes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    category_id TEXT NOT NULL,
+    price_cop REAL NOT NULL,
+    listing_type_id TEXT NOT NULL,
+    listing_type_name TEXT,
+    percentage_fee REAL NOT NULL,
+    fixed_fee_cop REAL NOT NULL DEFAULT 0.0,
+    sale_fee_amount_cop REAL NOT NULL,
+    captured_date TEXT NOT NULL,          -- YYYY-MM-DD (UTC)
+    captured_at TEXT NOT NULL
+);
+
+-- 11. Snapshots diarios append-only de publicaciones monitoreadas (Fase 2)
+CREATE TABLE IF NOT EXISTS ml_listing_snapshots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ml_item_id TEXT NOT NULL,
+    price REAL NOT NULL,
+    original_price REAL,
+    available_quantity INTEGER,
+    sold_quantity INTEGER,
+    logistic_type TEXT,
+    free_shipping INTEGER NOT NULL DEFAULT 0,
+    status TEXT,
+    captured_date TEXT NOT NULL,          -- YYYY-MM-DD (UTC)
+    captured_at TEXT NOT NULL,
+    FOREIGN KEY(ml_item_id) REFERENCES ml_listings(id),
+    UNIQUE(ml_item_id, captured_date)
+);
+
 -- Índices de consulta frecuente
 CREATE INDEX IF NOT EXISTS idx_ml_listings_category ON ml_listings(category_id);
 CREATE INDEX IF NOT EXISTS idx_ml_listings_captured ON ml_listings(captured_at);
 CREATE INDEX IF NOT EXISTS idx_opportunities_status ON opportunities(status);
 CREATE INDEX IF NOT EXISTS idx_product_matches_status ON product_matches(curation_status);
+CREATE INDEX IF NOT EXISTS idx_meli_trends_date ON meli_trends(captured_date, category_id);
+CREATE INDEX IF NOT EXISTS idx_reference_prices_key ON reference_prices(product_key, observed_date);
+CREATE INDEX IF NOT EXISTS idx_listing_fee_quotes_cat ON listing_fee_quotes(category_id, price_cop);
 """
 
 

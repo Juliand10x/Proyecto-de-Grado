@@ -30,6 +30,11 @@ def test_tables_created(temp_db: Path):
         "fx_rates",
         "opportunities",
         "orders",
+        "meli_trends",
+        "meli_category_snapshots",
+        "reference_prices",
+        "listing_fee_quotes",
+        "ml_listing_snapshots",
     }
     assert expected_tables.issubset(tables), f"Faltan tablas: {expected_tables - tables}"
 
@@ -100,3 +105,40 @@ def test_foreign_key_constraint(temp_db: Path):
             """
         )
     conn.close()
+
+
+def test_phase2_append_only_tables(temp_db: Path):
+    """Verifica inserción histórica sin sobrescritura en reference_prices y meli_trends."""
+    conn = get_db_connection(temp_db)
+    conn.execute(
+        """
+        INSERT INTO reference_prices (
+            product_key, title, category_id, observed_price_cop,
+            min_competitor_price_cop, is_full, observed_date, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        ("ram-kingston-16gb", "Kingston Fury 16GB DDR4", "MCO1694", 210000.0, 199900.0, 1, "2026-12-05", "2026-12-06T01:00:00Z"),
+    )
+    conn.execute(
+        """
+        INSERT INTO reference_prices (
+            product_key, title, category_id, observed_price_cop,
+            min_competitor_price_cop, is_full, observed_date, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        ("ram-kingston-16gb", "Kingston Fury 16GB DDR4", "MCO1694", 205000.0, 195000.0, 1, "2026-12-06", "2026-12-07T01:00:00Z"),
+    )
+    conn.execute(
+        """
+        INSERT INTO meli_trends (site_id, category_id, rank, keyword, url, captured_date, captured_at)
+        VALUES ('MCO', 'MCO1648', 1, 'pasta termica', 'https://listado.mercadolibre.com.co/pasta-termica', '2026-12-06', '2026-12-06T01:00:00Z')
+        """
+    )
+    conn.commit()
+
+    ref_count = conn.execute("SELECT COUNT(*) FROM reference_prices WHERE product_key = 'ram-kingston-16gb'").fetchone()[0]
+    trend_row = conn.execute("SELECT keyword FROM meli_trends WHERE category_id = 'MCO1648' AND rank = 1").fetchone()
+    conn.close()
+
+    assert ref_count == 2
+    assert trend_row["keyword"] == "pasta termica"
