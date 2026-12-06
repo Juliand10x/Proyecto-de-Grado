@@ -142,17 +142,18 @@ Este documento es el **diario de ingeniería vivo** del proyecto. Registra crono
    * **Pruebas:** 12 de 12 pruebas unitarias pasando en `pytest`.
 2. **Mapeo Real de Endpoints Disponibles (`HTTP 200 OK`):**
    * **Tendencias v2:** `/trends/MCO` y `/trends/MCO/MCO1648` funcionan y entregan búsquedas en tendencia en Colombia y Computación.
-   * **Tarifas oficiales dinámicas:** `/sites/MCO/listing_prices` funciona y reveló que la comisión real en Memorias RAM (`MCO1694`) es **15.5% Clásica / 18.5% Premium** (corrigiendo el 13% estimado originalmente).
+   * **Tarifas oficiales dinámicas:** `/sites/MCO/listing_prices` funciona y reveló que la comisión real en Memorias RAM (`MCO1694`), Discos (`MCO430796`) y Computación (`MCO1648`) es **15.5% Clásica / 18.5% Premium** (actualizado en `config.yaml`, corrigiendo el 13% estimado originalmente; `fixed_fee: 0` reportado en \$60k–\$100k COP).
    * **Ventas reales para calibración:** `/orders/search?seller={id}` funciona y permite extraer las órdenes históricas de `ELRAYOTECH` para la Fase 3.
    * **Catálogo técnico:** `/products/search`, `/products/{id}` y `/sites/MCO/domain_discovery/search` funcionan para normalizar especificaciones.
-3. **Documentación Actualizada:**
+3. **Documentación y Pulido de Cierre de Fase 1:**
    * Se registró la matriz completa y la propuesta de **Arquitectura Híbrida** en [docs/api_meli_hallazgos.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/docs/api_meli_hallazgos.md).
+   * Se actualizaron `ROADMAP.md`, `README.md`, `AGENTS.md`, `config.yaml`, `src/meli_probe.py` y `notebooks/01_exploracion_api_meli.ipynb` dejando la Fase 1 lista para revisión final.
 
 ---
 
 ## 📊 Resumen Estadístico al Día de Hoy
 
-* **Fases del Roadmap Completadas:** Fase 0 (100%), Fase 1 (hallazgos empíricos completados; listo para decisión arquitectónica del revisor final).
+* **Fases del Roadmap Completadas:** Fase 0 (100%), Fase 1 (100% documentada y auditada — pendiente de aprobación del revisor final para abrir Fase 2).
 * **Pruebas Automatizadas:** 12 pruebas unitarias creadas, 12 pasando (100% efectividad).
 * **Tablas en Base de Datos:** 6 tablas relacionales con índices creados en `data/meli.db`.
 * **Archivos Documentados:** 7 documentos clave (`ROADMAP.md`, `README.md`, `AGENTS.md`, `config.yaml`, `api_meli_hallazgos.md`, `api_meli_guia_tecnica.md`, `bitacora_desarrollo.md`).

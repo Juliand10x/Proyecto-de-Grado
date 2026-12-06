@@ -13,10 +13,11 @@ finance:
 
 mercadolibre:
   commission_rates:
-    ram_memory: 0.13             # 13% comisión clásica estimada en computación
-    solid_state_drive: 0.13      # 13% comisión clásica estimada
-    portable_monitors: 0.14      # 14% comisión clásica estimada
-    default: 0.13
+    ram_memory: 0.155            # Verificado via API /sites/MCO/listing_prices (Clásica 15.5% / Premium 18.5%)
+    solid_state_drive: 0.155     # Verificado via API /sites/MCO/listing_prices (MCO430796: 15.5% Clásica)
+    portable_monitors: 0.155     # Verificado via API /sites/MCO/listing_prices (MCO1648 Computación: 15.5% Clásica)
+    default: 0.155
+  premium_commission_rate: 0.185 # Tarifa verificada publicación Premium en Computación/RAM
   fixed_fee_threshold_cop: 90000 # Publicaciones menores a este valor pagan cargo fijo adicional
   fixed_fee_cop: 3500            # Costo fijo aproximado por venta baja
   free_shipping_min_cop: 90000   # A partir de este valor se exige envío gratis (asumido por vendedor)

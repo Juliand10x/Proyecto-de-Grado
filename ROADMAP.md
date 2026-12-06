@@ -17,34 +17,30 @@
 
 ---
 
-## 🔹 Fase 1: Refuerzo de la base y exploración de la API de Mercado Libre
+## 🔹 Fase 1: Refuerzo de la base y exploración de la API de Mercado Libre *(Completada — en revisión)*
 
 * **Objetivo:** Dejar la base lista para acumular datos y averiguar qué entrega realmente la API de Mercado Libre Colombia.
 * **Por qué va primero:** Todo el proyecto depende de datos de Mercado Libre, y el plan original asumía que ciertos campos existían sin verificarlo. Mejor descubrir ahora lo que no se puede obtener.
 
-### Qué se construye:
-- `AGENTS.md` con el contexto del proyecto, el stack y las reglas de trabajo.
-- Base de datos **SQLite** (`data/meli.db`) y esquema inicial de tablas:
-  - `ml_listings` (publicaciones capturadas de Mercado Libre)
-  - `source_products` (catálogo de productos vigilados en proveedores externos)
-  - `product_matches` (equivalencias curadas entre Meli y proveedores)
-  - `fx_rates` (histórico diario de la TRM oficial)
-  - `opportunities` (cálculos de margen y alertas generadas)
-  - `orders` (registro de compras e importaciones reales)
-- `config.yaml` con los parámetros de negocio.
-- Carpeta `tests/` con `pytest` configurado.
-- `notebooks/01_exploracion_api_meli.ipynb`.
+### Qué se construyó:
+- [x] `AGENTS.md` con el contexto del proyecto, el stack y las reglas de trabajo.
+- [x] Base de datos **SQLite** (`data/meli.db`, inicializada por `src/database.py`) con esquema inicial de 6 tablas: `ml_listings`, `source_products`, `product_matches`, `fx_rates`, `opportunities`, `orders`.
+- [x] `config.yaml` con los parámetros de negocio (actualizado con la comisión real verificada del **15.5%** Clásica / **18.5%** Premium en Computación/RAM).
+- [x] Carpeta `tests/` con `pytest` configurado (`pytest.ini`, 12 pruebas pasando).
+- [x] `src/meli_client.py`, `src/meli_auth.py` y `src/meli_probe.py`.
+- [x] `notebooks/01_exploracion_api_meli.ipynb`.
+- [x] `docs/api_meli_hallazgos.md`, `docs/api_meli_guia_tecnica.md` y `docs/bitacora_desarrollo.md`.
 
-### Cómo se hace:
-1. Crear la aplicación en el portal de desarrolladores de Mercado Libre y guardar las credenciales en `.env`.
-2. Verificar que `.env` esté en `.gitignore` y que ningún secreto esté ya en GitHub.
-3. Probar **cada endpoint por separado** (búsqueda por categoría, detalle de un producto, tendencias, información del vendedor) y anotar para cada uno: si funciona sin token, qué campos devuelve y cuáles vienen vacíos.
-4. Revisar en especial si `sold_quantity` llega exacto o en rangos, y si la reputación del vendedor y la logística Full están disponibles.
-5. Guardar un ejemplo de respuesta cruda de cada endpoint en `data/raw/`.
-6. Escribir un documento corto `docs/api_meli_hallazgos.md` con lo que sí y lo que no se puede obtener.
+### Cómo se hizo:
+1. [x] Se gestionó y creó la aplicación oficial en el DevCenter (`ELRAYOTECH Gestion Catalogo`) y se guardaron las credenciales de forma segura en `.env` vía flujo OAuth 2.0 (`Refresh Token`).
+2. [x] Se verificó que `.env` esté ignorado en `.gitignore` y que ningún secreto exista en GitHub.
+3. [x] Se probaron **cada endpoint por separado** (con y sin token): `/users/me`, `/sites/MCO/search`, `/products/search`, `/products/{id}`, `/products/{id}/items`, `/highlights/...`, `/trends/MCO`, `/trends/MCO/MCO1648`, `/sites/MCO/listing_prices`, `/categories/...` y `/orders/search`.
+4. [x] Se verificó que los endpoints masivos de precios de competencia (`/sites/MCO/search`, `/products/{id}/items`, `buy_box_winner`) están restringidos (`403` / `null`) para apps estándar, mientras que `sold_quantity` sí está disponible en publicaciones propias (`/items/{my_id}`) y las órdenes reales históricas en `/orders/search`.
+5. [x] Se guardaron todas las respuestas crudas en `data/raw/` con timestamp ISO.
+6. [x] Se documentaron los hallazgos completos en `docs/api_meli_hallazgos.md`.
 
-* **Listo cuando:** Tienes el documento de hallazgos y sabes con certeza si la captura será por API, por scraping o mixta.
-* **Decisión que depende de esta fase:** Si algún dato clave no está en la API, se decide si se obtiene por scraping (con sus riesgos de bloqueo) o si se cambia la variable analizada.
+* **Listo cuando:** Tienes el documento de hallazgos y sabes con certeza si la captura será por API, por scraping o mixta. *(Cumplido: **Arquitectura Híbrida** — API oficial para tendencias, catálogo técnico, tarifas reales y órdenes propias + captura curada/asistida *Human-in-the-Loop* para precios de competidores en Colombia).*
+* **Decisión que depende de esta fase:** Se descarta el scraping masivo evasivo (muro `/gz/account-verification` y riesgo de bloqueo de cuenta) y se adopta la Arquitectura Híbrida para la Fase 2 tras aprobación del revisor final.
 
 ---
 

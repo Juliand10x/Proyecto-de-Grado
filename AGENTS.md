@@ -42,16 +42,22 @@ Este documento define las reglas de ingeniería, el stack tecnológico y las dir
 │   ├── processed/       # Datasets limpios
 │   └── meli.db          # Base de datos SQLite
 ├── docs/                # Documentación técnica y hallazgos de APIs
-│   └── api_meli_hallazgos.md
+│   ├── api_meli_hallazgos.md
+│   ├── api_meli_guia_tecnica.md
+│   └── bitacora_desarrollo.md
 ├── notebooks/           # Notebooks Jupyter para experimentación y auditoría
+│   └── 01_exploracion_api_meli.ipynb
 ├── reports/             # Fichas de oportunidad y reportes ejecutivos
 ├── src/                 # Código fuente modular
 │   ├── __init__.py
-│   ├── meli_client.py   # Cliente de la API de Mercado Libre
-│   ├── currency.py      # Motor de TRM oficial y series de tiempo
-│   ├── costing.py       # Modelo financiero de Landed Cost y TRM de quiebre
-│   ├── sourcing.py      # Conectores a proveedores (Amazon, eBay)
-│   └── opportunities.py # Generador de Fichas de Oportunidad
+│   ├── database.py      # Esquema SQLite e inicialización (Fase 1)
+│   ├── meli_client.py   # Cliente OAuth 2.0 de la API de Mercado Libre (Fase 1)
+│   ├── meli_auth.py     # Asistente OAuth inicial con validación state (Fase 1)
+│   ├── meli_probe.py    # Auditoría empírica de endpoints (Fase 1)
+│   ├── currency.py      # [Planeado Fase 2] Motor de TRM oficial y series de tiempo
+│   ├── costing.py       # [Planeado Fase 3] Modelo financiero de Landed Cost y TRM de quiebre
+│   ├── sourcing.py      # [Planeado Fase 4] Conectores a proveedores (Amazon, eBay)
+│   └── opportunities.py # [Planeado Fase 4] Generador de Fichas de Oportunidad
 └── tests/               # Pruebas unitarias automatizadas con pytest
 ```
 
