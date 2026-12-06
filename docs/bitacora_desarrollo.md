@@ -175,6 +175,10 @@ Este documento es el **diario de ingeniería vivo** del proyecto. Registra crono
 5. **Orquestador Diario y Automatización ([src/daily_job.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/daily_job.py), [scripts/register_daily_task.ps1](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/scripts/register_daily_task.ps1)):**
    * Tarea programada `MeliArbitrageDailyJob` registrada en Windows + logs rotativos en `logs/daily_job.log`.
    * **Pruebas:** **30 de 30 pruebas unitarias pasando** en `pytest`.
+6. **Investigación Preparatoria de Proveedores y Reglas DIAN ([docs/proveedores_investigacion.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/docs/proveedores_investigacion.md)):**
+   * Realizada el **6 de Diciembre, 2026** mientras corre la ventana de 5 días de la Fase 2 (sin violar la Regla 1).
+   * Se evaluaron 10 proveedores (Amazon US, eBay Browse API gratuita, B&H Photo, Newegg/tienda en eBay, Woot, Best Buy, tiendas directas de fabricantes, AliExpress Choice y Temu) y agregadores (PCPartPicker, Keepa, SerpApi, Slickdeals RSS).
+   * Hallazgo fiscal crítico para Fase 3: envíos $\le \$200$ USD desde **EE. UU. (TLC)** pagan **0% IVA / 0% arancel**, mientras que envíos $\le \$200$ USD desde **China** (AliExpress/Temu) **sí pagan 19% de IVA** (y > \$200 USD pagan 10% arancel + 19% IVA). Temu descartado para hardware PC crítico por riesgo de falsificaciones.
 
 ---
 

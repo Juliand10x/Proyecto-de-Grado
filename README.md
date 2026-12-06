@@ -50,9 +50,10 @@ Consultar [ROADMAP.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Li
 │   ├── reference_prices.csv # Plantilla curada de precios de referencia locales
 │   └── meli.db          # Base de datos SQLite (11 tablas relacionales e históricas)
 ├── docs/                # Documentación técnica y bitácora
-│   ├── bitacora_desarrollo.md    # Línea de tiempo cronológica, hitos y contratiempos
-│   ├── api_meli_hallazgos.md     # Resultados de la auditoría empírica a la API Meli
-│   └── api_meli_guia_tecnica.md  # Arquitectura OAuth 2.0 y directrices OpenPlatform
+│   ├── bitacora_desarrollo.md     # Línea de tiempo cronológica, hitos y contratiempos
+│   ├── api_meli_hallazgos.md      # Resultados de la auditoría empírica a la API Meli
+│   ├── api_meli_guia_tecnica.md   # Arquitectura OAuth 2.0 y directrices OpenPlatform
+│   └── proveedores_investigacion.md # Comparativa de proveedores, APIs y reglas DIAN
 ├── notebooks/           # Notebooks Jupyter para experimentación y auditoría
 │   └── 01_exploracion_api_meli.ipynb
 ├── reports/             # Fichas de oportunidad y reportes ejecutivos
