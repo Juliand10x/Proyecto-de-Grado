@@ -26,6 +26,7 @@ def configure_logging(log_dir: Optional[Path] = None) -> logging.Logger:
 
     job_logger = logging.getLogger("daily_job")
     job_logger.setLevel(logging.INFO)
+    job_logger.propagate = False
     job_logger.handlers.clear()
 
     fmt = logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s")

@@ -25,9 +25,8 @@ El sistema asume el rol de **Copiloto Analítico**: monitorea el mercado local, 
 
 ## 🗺️ Hoja de Ruta (Plan Maestro)
 Consultar [ROADMAP.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/ROADMAP.md) para el detalle de cada fase y [docs/bitacora_desarrollo.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/docs/bitacora_desarrollo.md) para la línea de tiempo técnica:
-* **Fase 1 (Completada — en revisión):** Refuerzo de la base, esquema SQLite, cliente OAuth 2.0 y auditoría empírica de la API de Mercado Libre.
-  * *Conclusión clave:* La API entrega tendencias (`/trends/MCO`), catálogo técnico (`/products/search`), cotizaciones dinámicas de comisión (`/sites/MCO/listing_prices`) y ventas propias (`/orders/search`), pero restringe precios de competidores (`403` en `/sites/MCO/search` y `buy_box_winner: null`). Se adopta una **Arquitectura Híbrida (*Human-in-the-Loop*)** sin scraping evasivo.
-* **Fase 2 (Siguiente tras aprobación):** Captura diaria automática de TRM (`datos.gov.co`) y señales Meli (tendencias, catálogo, propios) + flujo curado de precios de referencia competidores en Colombia (`reference_prices`).
+* **Fase 1 (Completada):** Refuerzo de la base, esquema SQLite, cliente OAuth 2.0 y auditoría empírica de la API de Mercado Libre.
+* **Fase 2 (En curso — código implementado):** Captura diaria automática de TRM (`datos.gov.co`, 8.400 registros históricos) y señales Meli (tendencias, categorías, tarifas, propios) + flujo curado de precios de referencia competidores en Colombia (`reference_prices`). En validación de 5 días seguidos.
 * **Fase 3:** Calculadora de costo puesto en Colombia, calibración con ventas reales y TRM de quiebre.
 * **Fase 4:** Lado de costos (Amazon/eBay), emparejamiento curado y Ficha de Oportunidad.
 * **Fase 5:** Panel en Streamlit, alertas en Telegram y reglas del dólar con backtesting.
@@ -46,9 +45,10 @@ Consultar [ROADMAP.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Li
 ├── .env.example         # Plantilla de variables de entorno
 ├── .gitignore           # Archivos y carpetas excluidas de Git
 ├── data/
-│   ├── raw/             # Respuestas crudas con timestamp ISO (JSON, CSV)
+│   ├── raw/             # Respuestas crudas con timestamp ISO UTC (JSON)
 │   ├── processed/       # Datasets limpios
-│   └── meli.db          # Base de datos SQLite (6 tablas relacionales)
+│   ├── reference_prices.csv # Plantilla curada de precios de referencia locales
+│   └── meli.db          # Base de datos SQLite (11 tablas relacionales e históricas)
 ├── docs/                # Documentación técnica y bitácora
 │   ├── bitacora_desarrollo.md    # Línea de tiempo cronológica, hitos y contratiempos
 │   ├── api_meli_hallazgos.md     # Resultados de la auditoría empírica a la API Meli
@@ -56,17 +56,27 @@ Consultar [ROADMAP.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Li
 ├── notebooks/           # Notebooks Jupyter para experimentación y auditoría
 │   └── 01_exploracion_api_meli.ipynb
 ├── reports/             # Fichas de oportunidad y reportes ejecutivos
+├── scripts/             # Automatización local (Task Scheduler)
+│   └── register_daily_task.ps1
 ├── src/                 # Código fuente modular
 │   ├── __init__.py
 │   ├── database.py      # DDL e inicialización de SQLite
 │   ├── meli_client.py   # Cliente OAuth 2.0 con auto-refresh y rate-limit handling
 │   ├── meli_auth.py     # Asistente CLI de autorización inicial OAuth con state
-│   └── meli_probe.py    # Auditoría empírica endpoint por endpoint
+│   ├── meli_probe.py    # Auditoría empírica endpoint por endpoint
+│   ├── currency.py      # Motor de TRM oficial (datos.gov.co) en fx_rates
+│   ├── collect_meli.py  # Captura diaria de tendencias, categorías, tarifas y propios
+│   ├── reference_prices.py # Registro curado append-only de precios competidores
+│   └── daily_job.py     # Orquestador diario con logging rotativo
 └── tests/               # Pruebas unitarias automatizadas con pytest
     ├── test_smoke.py
     ├── test_database.py
     ├── test_meli_client.py
-    └── test_meli_auth.py
+    ├── test_meli_auth.py
+    ├── test_currency.py
+    ├── test_collect_meli.py
+    ├── test_reference_prices.py
+    └── test_daily_job.py
 ```
 
 ---

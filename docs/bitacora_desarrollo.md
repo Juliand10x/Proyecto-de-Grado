@@ -155,10 +155,30 @@ Este documento es el **diario de ingeniería vivo** del proyecto. Registra crono
 
 ---
 
+## 🗓️ Hito 4: Construcción del Pipeline Diario de Fase 2 (Arquitectura Híbrida)
+* **Fecha:** 5 de Diciembre, 2026 (`COT / UTC-5`; registros crudos en `2026-12-06T01:45Z–01:49Z UTC`)
+* **Fase del Roadmap:** Fase 2 (En ejecución — pendiente ventana de 5 días continuos + canasta piloto en `reference_prices`)
+* **Objetivo:** Automatizar la recolección diaria de TRM oficial y señales viables de Mercado Libre, e implementar el flujo curado sin sobrescritura de precios de referencia en Colombia.
+
+### 🟢 Pasos Exitosos:
+1. **Ampliación del Esquema SQLite ([src/database.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/database.py)):**
+   * Se añadieron 5 tablas *append-only* (`meli_trends`, `meli_category_snapshots`, `reference_prices`, `listing_fee_quotes`, `ml_listing_snapshots`).
+2. **Motor Cambiario Oficial ([src/currency.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/currency.py)):**
+   * Conectado a `datos.gov.co` (`32sa-8pi3.json`). Se descargó y persistió el histórico completo de la TRM (**8.400 registros** en `fx_rates`, última fecha `2026-12-05` a `$3.523,12 COP`).
+3. **Colector Diario de Mercado Libre ([src/collect_meli.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/collect_meli.py)):**
+   * Se añadió persistencia automática de `access_token` y `refresh_token` rotados en `.env` dentro de `MeliClient`.
+   * Primera corrida real ejecutada con éxito: **100 tendencias** (`MCO` y `MCO1648`), **5 snapshots de categorías**, **12 cotizaciones de tarifas** y **2 publicaciones propias** sincronizadas en `data/meli.db`.
+4. **Flujo Curado de Precios de Referencia ([src/reference_prices.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/reference_prices.py)):**
+   * Plantilla `data/reference_prices.csv` + CLI (`import`, `add`, `list`) que valida condición `new`, precios positivos y conserva historial completo sin sobrescritura.
+5. **Orquestador Diario y Automatización ([src/daily_job.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/daily_job.py), [scripts/register_daily_task.ps1](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/scripts/register_daily_task.ps1)):**
+   * Ejecución modular con aislamiento de fallos por fuente y logs rotativos en `logs/daily_job.log`.
+   * **Pruebas:** **25 de 25 pruebas unitarias pasando** en `pytest`.
+
+---
+
 ## 📊 Resumen Estadístico al Día de Hoy
 
-* **Fases del Roadmap Completadas:** Fase 0 (100%), Fase 1 (100% auditada y alineada — lista para revisión final antes de iniciar Fase 2).
-* **Pruebas Automatizadas:** 12 pruebas unitarias creadas, 12 pasando (100% efectividad).
-* **Tablas en Base de Datos:** 6 tablas relacionales actuales en `data/meli.db` (+ 3 planeadas en Fase 2 para Arquitectura Híbrida).
-* **Archivos Documentados:** 7 documentos clave (`ROADMAP.md`, `README.md`, `AGENTS.md`, `config.yaml`, `api_meli_hallazgos.md`, `api_meli_guia_tecnica.md`, `bitacora_desarrollo.md`).
+* **Fases del Roadmap:** Fase 0 (100%), Fase 1 (100%), Fase 2 (código completo y primera corrida real exitosa — en validación de 5 días continuos + canasta piloto `reference_prices`).
+* **Pruebas Automatizadas:** 25 pruebas unitarias creadas, 25 pasando (100% efectividad).
+* **Tablas en Base de Datos:** 11 tablas relacionales e históricas en `data/meli.db` (8.400 registros de TRM cargados).
 * **Commits en Git:** Sincronizado en la rama `main` de GitHub.
