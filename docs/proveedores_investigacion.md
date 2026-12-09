@@ -71,6 +71,26 @@ En arbitraje hacia Colombia, el precio en pantalla de la tienda extranjera **no 
     * **Veredicto para Hardware PC:** **DESCARTADO** para componentes internos críticos (RAM, SSD, CPU, fuentes) debido al altísimo riesgo de unidades con capacidad falsificada (*fake capacity*), chips reempaquetados, nula garantía práctica y ausencia total de API pública.
     * **Uso eventual futuro (Fase 6):** Únicamente para accesorios pasivos no críticos (soportes, organizadores, alfombrillas, hogar) u ofertas puntuales fuera de tecnología.
 
+### Nivel 4: Plataformas de Alto Margen, B2B y Liquidaciones (Para Escalar el % de Profit)
+
+Cuando se busca maximizar el **margen porcentual (80%–300%)** tanto en accesorios de tecnología como en otros sectores ("gangazos"), existen plataformas más allá del retail tradicional:
+
+11. **Alibaba (`alibaba.com`) y 1688 (`1688.com`) — Proveedores Mayoristas / Fábrica:**
+    * **`1688.com` (Mayorista interno de China):** Precios de fábrica entre **20% y 40% más bajos** que Alibaba. Requiere agente de compras / casillero en China porque opera en yuanes y en chino.
+    * **`Alibaba.com`:** Interfaz en inglés con *Trade Assurance*. Ideal para comprar lotes medianos una vez validado un producto en Mercado Libre.
+    * *Regla aduanera Colombia:* Superando USD \$1.000 FOB requiere importación formal con **Agencia de Aduanas**, RUT de importador, subpartida arancelaria de 10 dígitos y vistos buenos (ej. INVIMA / SIC según producto).
+
+12. **Tiendas y Motores de Alto Margen en EE. UU. (Tecnología y Accesorios):**
+    * **Monoprice (`monoprice.com`):** Cables especializados, soportes de monitor, adaptadores y audio a precios muy bajos de fabricante/marca propia, ideales para vender con alto margen en Colombia.
+    * **Walmart (`walmart.com`):** Liquidaciones online (*Clearance*) en tecnología y hogar; cuenta con **Walmart API** para seguimiento de stock y precios.
+    * **DailySteals / Meh.com / DealNews:** Motores de ofertas relámpago, *overstock* y mínimos históricos en EE. UU. (útil para cazar periféricos, audífonos TWS/ANC y cargadores GaN).
+    * **Rakuten (Cashback Stacking):** Portal de reembolso en EE. UU. que suma un 2%–10% extra de retorno sobre compras elegibles (Newegg, Dell, Lenovo, Walmart, etc.), ampliando el margen neto real.
+
+13. **Categorías de Accesorios Tech con Mayor Margen Porcentual (Complemento a RAM/SSD):**
+    * **Energía y Carga:** Cargadores GaN multipuerto, bases Qi2 inalámbricas, hubs USB-C de escritorio y power banks de alta capacidad.
+    * **Audio y Trabajo Remoto:** Audífonos ANC/TWS de marca emergente confiable y webcams.
+    * **Ergonomía y Setup:** Brazos/soportes de monitor, cables trenzados especializados y accesorios de escritorio (bajo riesgo de garantía técnica frente a componentes internos).
+
 ---
 
 ## 🧠 3. El Atajo Inteligente: Agregadores de Precios (Comparar Muchas Tiendas a la Vez)

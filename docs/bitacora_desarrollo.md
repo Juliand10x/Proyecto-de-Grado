@@ -175,16 +175,19 @@ Este documento es el **diario de ingeniería vivo** del proyecto. Registra crono
 5. **Orquestador Diario y Automatización ([src/daily_job.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/daily_job.py), [scripts/register_daily_task.ps1](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/scripts/register_daily_task.ps1)):**
    * Tarea programada `MeliArbitrageDailyJob` registrada en Windows + logs rotativos en `logs/daily_job.log`.
    * **Pruebas:** **30 de 30 pruebas unitarias pasando** en `pytest`.
-6. **Investigación Preparatoria de Proveedores y Reglas DIAN ([docs/proveedores_investigacion.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/docs/proveedores_investigacion.md)):**
-   * Realizada el **6 de Diciembre, 2026** mientras corre la ventana de 5 días de la Fase 2 (sin violar la Regla 1).
-   * Se evaluaron 10 proveedores (Amazon US, eBay Browse API gratuita, B&H Photo, Newegg/tienda en eBay, Woot, Best Buy, tiendas directas de fabricantes, AliExpress Choice y Temu) y agregadores (PCPartPicker, Keepa, SerpApi, Slickdeals RSS).
+6. **Investigación Preparatoria de Proveedores, Alto Margen y Reglas DIAN ([docs/proveedores_investigacion.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/docs/proveedores_investigacion.md)):**
+   * Realizada entre el **6 y 9 de Diciembre, 2026** mientras corre la ventana de 5 días de la Fase 2 (sin violar la Regla 1).
+   * Se evaluaron tiendas de EE. UU. (Amazon US, eBay Browse API gratuita, B&H Photo, Newegg/tienda en eBay, Woot, Best Buy, Monoprice, Walmart, DailySteals, DealNews), mayoristas B2B/China (1688, Alibaba, AliExpress Choice, Temu), cashback (*Rakuten*) y agregadores (PCPartPicker, Keepa, SerpApi, Slickdeals RSS).
    * Hallazgo fiscal crítico para Fase 3: envíos $\le \$200$ USD desde **EE. UU. (TLC)** pagan **0% IVA / 0% arancel**, mientras que envíos $\le \$200$ USD desde **China** (AliExpress/Temu) **sí pagan 19% de IVA** (y > \$200 USD pagan 10% arancel + 19% IVA). Temu descartado para hardware PC crítico por riesgo de falsificaciones.
+7. **Seguimiento Automático de Fase 2 (Corte 9 de Diciembre, 2026):**
+   * `MeliArbitrageDailyJob` lleva **4 días seguidos ejecutando sin errores (`LastTaskResult = 0`)**: `2026-12-06` a `2026-12-09 UTC` (con auto-renovación OAuth funcionando en segundo plano y TRM actualizada automáticamente a `$3.490,52 COP`).
+   * **Falta 1 ejecución más (hoy 9 de diciembre a las 8:00 PM COT)** para completar los **5 días continuos** del criterio de cierre de la Fase 2.
 
 ---
 
 ## 📊 Resumen Estadístico al Día de Hoy
 
-* **Fases del Roadmap:** Fase 0 (100%), Fase 1 (100%), Fase 2 (código completo, tarea diaria registrada y 14 referencias piloto reales cargadas — en curso la ventana de 5 días continuos).
+* **Fases del Roadmap:** Fase 0 (100%), Fase 1 (100%), Fase 2 (**4 de 5 días continuos completados sin fallos**, 9 referencias + 5 hardware = 14 productos en `reference_prices`).
 * **Pruebas Automatizadas:** 30 pruebas unitarias creadas, 30 pasando (100% efectividad).
-* **Tablas en Base de Datos:** 11 tablas relacionales e históricas en `data/meli.db` (8.400 registros de TRM + 14 referencias piloto de hardware PC cargadas).
+* **Tablas en Base de Datos:** 11 tablas relacionales e históricas en `data/meli.db` (8.401 registros de TRM + 400 registros de tendencias acumuladas + 14 referencias piloto).
 * **Commits en Git:** Sincronizado en la rama `main` de GitHub.
