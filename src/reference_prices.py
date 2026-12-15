@@ -36,6 +36,16 @@ def _parse_bool_flag(val: Any) -> int:
     raise ValueError(f"Valor inválido para is_full: '{val}' (usa 1/0 o si/no).")
 
 
+def _parse_optional_sold_min(val: Any) -> Optional[int]:
+    """Convierte sold_badge_min (ej. '+100', 100, '') en entero >= 0 o None."""
+    if val is None or str(val).strip() == "":
+        return None
+    text = str(val).strip().lower().replace("+", "").replace(".", "").replace(",", "")
+    if text.isdigit():
+        return int(text)
+    raise ValueError(f"Valor inválido para sold_badge_min: '{val}' (usa entero >= 0).")
+
+
 def validate_reference_record(record: Dict[str, Any]) -> Dict[str, Any]:
     """Valida y normaliza un registro de precio de referencia observado en Colombia."""
     for field in REQUIRED_FIELDS:
@@ -67,6 +77,9 @@ def validate_reference_record(record: Dict[str, Any]) -> Dict[str, Any]:
     datetime.strptime(observed_date, "%Y-%m-%d")
 
     is_full = _parse_bool_flag(record.get("is_full", 0))
+    sold_badge_min = _parse_optional_sold_min(record.get("sold_badge_min"))
+    is_best_seller = _parse_bool_flag(record.get("is_best_seller", 0))
+    competitor_uses_ads = _parse_bool_flag(record.get("competitor_uses_ads", 0))
 
     return {
         "product_key": product_key,
@@ -78,6 +91,9 @@ def validate_reference_record(record: Dict[str, Any]) -> Dict[str, Any]:
         "min_competitor_price_cop": min_price,
         "is_full": is_full,
         "condition": condition,
+        "sold_badge_min": sold_badge_min,
+        "is_best_seller": is_best_seller,
+        "competitor_uses_ads": competitor_uses_ads,
         "curated_by": str(record.get("curated_by") or "julian").strip() or "julian",
         "source_note": str(record.get("source_note") or "").strip() or None,
         "observed_date": observed_date,
@@ -100,7 +116,8 @@ def add_reference_price(
     try:
         dup = conn.execute(
             """
-            SELECT 1 FROM reference_prices
+            SELECT id, sold_badge_min, is_best_seller, competitor_uses_ads
+            FROM reference_prices
             WHERE product_key = ?
               AND observed_date = ?
               AND observed_price_cop = ?
@@ -117,6 +134,28 @@ def add_reference_price(
             ),
         ).fetchone()
         if dup:
+            # Completa metadatos de demanda/Ads si el registro histórico aún no los tenía
+            if (
+                (dup["sold_badge_min"] is None and clean["sold_badge_min"] is not None)
+                or (dup["is_best_seller"] == 0 and clean["is_best_seller"] == 1)
+                or (dup["competitor_uses_ads"] == 0 and clean["competitor_uses_ads"] == 1)
+            ):
+                conn.execute(
+                    """
+                    UPDATE reference_prices
+                    SET sold_badge_min = COALESCE(sold_badge_min, ?),
+                        is_best_seller = MAX(is_best_seller, ?),
+                        competitor_uses_ads = MAX(competitor_uses_ads, ?)
+                    WHERE id = ?;
+                    """,
+                    (
+                        clean["sold_badge_min"],
+                        clean["is_best_seller"],
+                        clean["competitor_uses_ads"],
+                        dup["id"],
+                    ),
+                )
+                conn.commit()
             return False
 
         conn.execute(
@@ -124,8 +163,9 @@ def add_reference_price(
             INSERT INTO reference_prices (
                 product_key, title, category_id, part_number, ml_url,
                 observed_price_cop, min_competitor_price_cop, is_full,
-                condition, curated_by, source_note, observed_date, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                condition, sold_badge_min, is_best_seller, competitor_uses_ads,
+                curated_by, source_note, observed_date, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
             """,
             (
                 clean["product_key"],
@@ -137,6 +177,9 @@ def add_reference_price(
                 clean["min_competitor_price_cop"],
                 clean["is_full"],
                 clean["condition"],
+                clean["sold_badge_min"],
+                clean["is_best_seller"],
+                clean["competitor_uses_ads"],
                 clean["curated_by"],
                 clean["source_note"],
                 clean["observed_date"],
@@ -230,6 +273,9 @@ CSV_COLUMNS = [
     "min_competitor_price_cop",
     "is_full",
     "condition",
+    "sold_badge_min",
+    "is_best_seller",
+    "competitor_uses_ads",
     "curated_by",
     "source_note",
     "observed_date",
@@ -308,6 +354,9 @@ def append_record_to_csv(record: Dict[str, Any], csv_path: Optional[Path] = None
             clean["min_competitor_price_cop"] if clean["min_competitor_price_cop"] is not None else ""
         ),
         "is_full": "si" if clean["is_full"] else "no",
+        "sold_badge_min": clean["sold_badge_min"] if clean["sold_badge_min"] is not None else "",
+        "is_best_seller": "si" if clean["is_best_seller"] else "no",
+        "competitor_uses_ads": "si" if clean["competitor_uses_ads"] else "no",
         "source_note": clean["source_note"] or "",
     }
     with open(path, "a", encoding="utf-8", newline="") as f:
@@ -377,6 +426,9 @@ def _main() -> None:
     add_p.add_argument("--min-price", type=float, default=None, help="Precio mínimo competidor COP.")
     add_p.add_argument("--full", action="store_true", help="Indica si tiene envío Full.")
     add_p.add_argument("--part-number", default="", help="Número de parte del fabricante.")
+    add_p.add_argument("--sold-min", type=int, default=None, help="Piso de ventas visible (+25, +100, +1000).")
+    add_p.add_argument("--best-seller", action="store_true", help="Indica si tiene insignia Más vendido.")
+    add_p.add_argument("--ads", action="store_true", help="Indica si la referencia usa Ads/Promocionado.")
     add_p.add_argument("--url", default="", help="URL observada en Mercado Libre.")
     add_p.add_argument("--note", default="", help="Nota de observación.")
     add_p.add_argument(
@@ -404,6 +456,9 @@ def _main() -> None:
             "min_competitor_price_cop": args.min_price,
             "is_full": args.full,
             "condition": "new",
+            "sold_badge_min": args.sold_min,
+            "is_best_seller": args.best_seller,
+            "competitor_uses_ads": args.ads,
             "source_note": args.note,
             "observed_date": args.date,
         })

@@ -26,14 +26,29 @@ mercadolibre:
   free_shipping_min_cop: 90000   # A partir de este valor se exige envío gratis (asumido por vendedor)
   default_shipping_cost_cop: 18000 # Costo promedio de Mercado Envíos asumido
   trends_categories:
-    - ""                         # Tendencias generales Colombia (/trends/MCO)
-    - "MCO1648"                  # Computación (/trends/MCO/MCO1648)
+    - ""                         # Tendencias generales Colombia (/trends/MCO) - radar multi-sector
+    - "MCO1648"                  # Computación (/trends/MCO/MCO1648) - nicho principal
+    - "MCO1000"                  # Electrónica, Audio y Video
+    - "MCO1144"                  # Consolas y Videojuegos
+    - "MCO1246"                  # Belleza y Cuidado Personal (radar gangazos no-tech)
+    - "MCO175794"                # Herramientas (radar gangazos no-tech)
   tracked_categories:
     - "MCO1694"                  # Memorias RAM
     - "MCO430796"                # Discos y Accesorios (SSD/HDD)
     - "MCO1693"                  # Procesadores
     - "MCO447778"                # Accesorios para PC Gaming
     - "MCO1648"                  # Computación (raíz)
+    - "MCO1000"                  # Electrónica, Audio y Video
+    - "MCO1246"                  # Belleza y Cuidado Personal
+    - "MCO175794"                # Herramientas
+  fee_quote_categories:
+    - "MCO1694"                  # Memorias RAM
+    - "MCO430796"                  # Discos y Accesorios (SSD/HDD)
+    - "MCO1693"                  # Procesadores
+    - "MCO447778"                # Accesorios para PC Gaming
+    - "MCO1648"                  # Computación (raíz)
+    - "MCO1246"                  # Belleza y Cuidado Personal
+    - "MCO175794"                # Herramientas
   fee_quote_reference_prices_cop:
     - 150000
     - 250000

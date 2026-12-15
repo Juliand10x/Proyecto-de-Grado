@@ -60,6 +60,9 @@ def normalize_browser_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
         "min_competitor_price_cop": min_price,
         "is_full": bool(payload.get("is_full", False)),
         "condition": "new",
+        "sold_badge_min": payload.get("sold_badge_min"),
+        "is_best_seller": bool(payload.get("is_best_seller", False)),
+        "competitor_uses_ads": bool(payload.get("competitor_uses_ads", False)),
         "curated_by": "julian",
         "source_note": str(payload.get("source_note") or "Captura 1-clic Chrome").strip(),
         "observed_date": observed_date,
@@ -91,9 +94,15 @@ def build_bookmarklet_js(port: int = DEFAULT_PORT) -> str:
         "const p=prices[0]||0;"
         "const m=prices.length?Math.min(...prices.slice(0,10)):p;"
         "const full=/full/i.test(document.body.innerText.slice(0,5000));"
+        "const txt=document.body.innerText.slice(0,6000);"
+        "const sm=txt.match(/\\+?(\\d+)\\s*(mil\\s*)?vendid/i);"
+        "const soldMin=sm?(parseInt(sm[1],10)*(sm[2]?1000:1)):null;"
+        "const best=/m[aá]s vendido/i.test(txt);"
+        "const ads=/promocionado/i.test(txt);"
         "const payload=encodeURIComponent(JSON.stringify({"
         "title:t,observed_price_cop:p,min_competitor_price_cop:m,"
-        "is_full:full,ml_url:location.href,source_note:'Bookmarklet Chrome'"
+        "is_full:full,sold_badge_min:soldMin,is_best_seller:best,competitor_uses_ads:ads,"
+        "ml_url:location.href,source_note:'Bookmarklet Chrome'"
         "}));"
         f"window.open('http://127.0.0.1:{port}/capture?payload='+payload,'rayotech_cap','width=460,height=340');"
         "}catch(e){alert('Error capturando datos: '+e.message);}})();"

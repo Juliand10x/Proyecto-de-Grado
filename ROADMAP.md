@@ -2,7 +2,7 @@
 **Proyecto de Grado / Emprendimiento Tecnológico en Ciencia de Datos**  
 **Autor:** Julián Duarte  
 **Institución:** Universidad Externado de Colombia  
-**Versión:** 4.1 (Ajustado tras Auditoría Empírica de Fase 1 y Revisión Final)
+**Versión:** 4.2 (Cierre de Fase 2 y Revisión Pre-Ejecución de Fase 3)
 
 ---
 
@@ -28,7 +28,7 @@ Como quedó demostrado empíricamente en la Fase 1, la API oficial de Mercado Li
 
 ---
 
-## 🔹 Fase 1: Refuerzo de la base y exploración de la API de Mercado Libre *(Completada — en revisión)*
+## 🔹 Fase 1: Refuerzo de la base y exploración de la API de Mercado Libre *(Completada — Aprobada)*
 
 * **Objetivo:** Dejar la base lista para acumular datos y averiguar qué entrega realmente la API de Mercado Libre Colombia.
 * **Por qué va primero:** Todo el proyecto depende de datos de Mercado Libre, y el plan original asumía que ciertos campos existían sin verificarlo. Mejor descubrir ahora lo que no se puede obtener.
@@ -55,71 +55,83 @@ Como quedó demostrado empíricamente en la Fase 1, la API oficial de Mercado Li
 
 ---
 
-## 🔹 Fase 2: Captura diaria (TRM + Señales Meli) y Flujo de Precios de Referencia
+## 🔹 Fase 2: Captura diaria (TRM + Señales Meli) y Flujo de Precios de Referencia *(Completada — Aprobada)*
 
 * **Objetivo:** Empezar a acumular series de tiempo reales de las fuentes viables (TRM oficial y señales de demanda/tarifas de Mercado Libre) y habilitar el flujo estructurado para registrar precios competidores de referencia en Colombia sin sobrescribir historial.
 * **Por qué aquí:** Las tendencias diarias de Mercado Libre de hoy no se pueden recuperar mañana; la TRM histórica sí es recuperable y conviene dejarla automatizada. Al mismo tiempo, necesitamos el historial de precios observados en Colombia antes de cruzarlo con costos internacionales.
 
-### Qué se construye:
-- `src/currency.py`: Descarga histórica completa y captura diaria de la TRM oficial desde `datos.gov.co` en la tabla `fx_rates`.
-- `src/collect_meli.py`: Captura diaria por API oficial de:
-  1. Tendencias en Colombia (`/trends/MCO`) y en Computación (`/trends/MCO/MCO1648`) $\rightarrow$ nueva tabla `meli_trends`.
-  2. Métricas de volumen de categorías foco (`/categories/MCO1694`, `MCO430796`, `MCO1648`, etc.).
-  3. Especificaciones de catálogo (`/products/{id}`) y cotizaciones de comisión (`/sites/MCO/listing_prices`) para productos vigilados.
-  4. Publicaciones propias (`/items/{my_id}` en `ml_listings`) y órdenes propias (`/orders/search`).
-- `src/reference_prices.py` + `data/reference_prices.csv` (y tabla `reference_prices` en `data/meli.db`): Flujo asistido (*Human-in-the-Loop*) para registrar precios de referencia competidores observados en Colombia (producto, precio mínimo observado, precio promedio/líder, si usa Full, fecha y notas) con validación e historial acumulativo (sin sobrescritura).
-- Ampliación de esquema en `src/database.py` (tablas `meli_trends`, `reference_prices`, `listing_fee_quotes`) + pruebas unitarias en `tests/`.
-- Programador de tareas diario (Windows Task Scheduler / APScheduler) con `logging` de ejecuciones y errores.
+### Qué se construyó:
+- [x] `src/currency.py`: Descarga histórica completa y captura diaria de la TRM oficial desde `datos.gov.co` (`8.404` registros en `fx_rates`).
+- [x] `src/collect_meli.py`: Captura diaria por API oficial de:
+  1. Tendencias diarias generales (`MCO`), de Computación (`MCO1648`) y radar multi-sector (`MCO1000`, `MCO1144`, `MCO1246`, `MCO175794`) $\rightarrow$ tabla `meli_trends`.
+  2. Métricas de volumen/saturación de categorías foco y multi-sector (`MCO1693`, `MCO1694`, `MCO430796`, `MCO447778`, `MCO1648`, `MCO1000`, `MCO1246`, `MCO175794`) $\rightarrow$ `meli_category_snapshots`.
+  3. Cotizaciones oficiales de comisión (`/sites/MCO/listing_prices`) para todas las categorías configuradas $\rightarrow$ `listing_fee_quotes`.
+  4. Publicaciones propias (`ELRAYOTECH`, `/items/{my_id}`) $\rightarrow$ `ml_listings` + `ml_listing_snapshots`.
+- [x] `src/reference_prices.py` + `src/capture_bridge.py` + `data/reference_prices.csv`: Flujo asistido (*Human-in-the-Loop*, CLI `wizard`/`add`/`import` + Bookmarklet Chrome 1-clic) para registrar precios competidores en Colombia con historial acumulativo y **señales estructuradas de demanda real y tráfico orgánico sin Ads** (`sold_badge_min`, `is_best_seller`, `competitor_uses_ads`).
+- [x] `src/signals_report.py`: Reporte consolidado de tendencias Top 1–10 rotativas, saturación por categoría y puntaje orgánico sin Ads.
+- [x] `src/daily_job.py` + `scripts/register_daily_task.ps1`: Orquestador diario con logs rotativos (`logs/daily_job.log`) y tarea programada Windows (`MeliArbitrageDailyJob`) + `32` pruebas unitarias pasando en `pytest`.
 
-### Cómo se hace:
-1. Cargar el historial completo de la TRM en `fx_rates` y dejar programada la actualización diaria.
-2. Empezar la captura de tendencias y el registro de precios de referencia con una **canasta piloto de hardware de PC** (memorias RAM DDR4/DDR5, ~10-15 referencias), auditando a mano la calidad de cada registro. *(No se asume que las tendencias o el catálogo equivalen a un censo de publicaciones de RAM).*
-3. Guardar siempre las respuestas crudas en `data/raw/` (UTC) e insertar nuevas filas con timestamp en SQLite (**nunca sobrescribir historial**).
-4. Agregar `logging` estructurado para detectar caídas de red, tokens vencidos o fallos de validación.
-5. Una vez estable la canasta piloto, ampliar a SSDs, monitores portátiles y periféricos de Computación (`MCO1648`).
+### Cómo se hizo:
+1. [x] Se cargó el historial completo de la TRM en `fx_rates` y se automatizó la sincronización diaria.
+2. [x] Se cargó la canasta piloto inicial de **14 referencias reales de hardware PC** (RAM, SSD, monitores, CPU, Wi-Fi 6) en `data/reference_prices.csv` y `data/meli.db`, enriquecida con `sold_badge_min` y `is_best_seller`.
+3. [x] Se garantizó almacenamiento de payloads crudos en `data/raw/` (UTC) e inserción *append-only* en SQLite (**nunca sobrescribir historial**).
+4. [x] Se amplió el radar diario en `config.yaml` a categorías multi-sector (`MCO1000`, `MCO1144`, `MCO1246`, `MCO175794`) y cotizaciones completas de comisiones por categoría.
+5. [x] Se verificó ejecución autónoma continua de **10 días UTC consecutivos (`2026-12-06` a `2026-12-15`)** con `0` errores y rotación automática de tokens OAuth.
 
 * **Listo cuando:**
-  1. Las capturas automáticas (TRM en `fx_rates`, tendencias `/trends/MCO` y `/trends/MCO/MCO1648`, categorías y datos propios) corren de forma autónoma durante **5 días seguidos** sin errores críticos, dejando respaldo crudo en `data/raw/` y series coherentes en `data/meli.db`.
-  2. El flujo curado de precios de referencia (`reference_prices`) valida, guarda y conserva historial (sin sobrescritura) para la canasta piloto inicial de hardware PC.
+  1. [x] Las capturas automáticas (TRM en `fx_rates`, tendencias `/trends/MCO` y categorías configuradas, snapshots de categorías y datos propios) corren de forma autónoma durante **5+ días seguidos** sin errores críticos (**10 días verificados**).
+  2. [x] El flujo curado de precios de referencia (`reference_prices`) valida, guarda y conserva historial (sin sobrescritura) e incorpora señales de demanda comprobada y competencia sin Ads.
 
 ---
 
-## 🔹 Fase 3: Calculadora de costo puesto en Colombia y TRM de quiebre
+## 🔹 Fase 3: Calculadora de costo puesto en Colombia y TRM de quiebre *(En revisión pre-ejecución tras hallazgos Fases 1–2)*
 
-* **Objetivo:** Que el sistema calcule con precisión cuánto cuesta realmente un producto puesto en destino y cuánto margen neto deja, consultando la tarifa real aplicable de Mercado Libre por escenario.
-* **Por qué aquí:** Es el corazón financiero del proyecto. El punto de quiebre del dólar no se puede calcular sin esta calculadora; va antes que cualquier señal cambiaria.
+* **Objetivo:** Que el sistema calcule con precisión cuánto cuesta realmente un producto puesto en destino y cuánto margen neto deja **bajo operación orgánica (`ads = 0` por defecto)**, consultando la tarifa real de Mercado Libre por sector/precio y aplicando el régimen DIAN exacto según origen y tope USD.
+* **Por qué aquí:** Es el corazón financiero del proyecto. El punto de quiebre del dólar no se puede calcular sin esta calculadora; va antes que cualquier señal cambiaria o búsqueda automática de proveedores.
 
-### La Fórmula Financiera:
-* **Utilidad neta:**
-  $$U = P \cdot (1 - c) - F - O - K \cdot \text{TRM}_{\text{ef}}$$
+### Ajustes incorporados tras conclusiones de Fases 1 y 2:
+1. **Comisiones multi-sector reales (confirmado empíricamente en Fase 2):** En `listing_fee_quotes` ya se midió que `MCO175794` (Herramientas) cobra `14.0% / 17.0%`, Computación (`MCO1648`/`MCO1694`) `15.5% / 18.5%` y `MCO1246` (Belleza) `16.5% / 19.5%`. Por tanto, `costing.py` consultará `/sites/MCO/listing_prices` por escenario (`Clásica` vs `Premium`), verificando además `fixed_fee` en precios bajos (`< $90.000`).
+2. **Régimen aduanero DIAN por origen y tope `$200 USD` (hallazgo de `docs/proveedores_investigacion.md`):**
+   * `US_UNDER_200` (EE. UU. TLC, FOB $\le \$200$ USD): `0% arancel + 0% IVA`.
+   * `NON_US_UNDER_200` (China / AliExpress, FOB $\le \$200$ USD): `0% arancel + 19% IVA` sobre CIF.
+   * `OVER_200` (cualquier origen $> \$200$ USD): `10% arancel + 19% IVA` sobre CIF.
+   * Esto permite comparar en igualdad de condiciones proveedores de EE. UU. vs China (el `19% IVA` en China puede anular un descuento aparente).
+3. **Modelo financiero orgánico sin Ads por defecto (`ad_spend_rate = 0.0`):** Prioriza rentabilidad sin pagar pauta, comparando margen en **Clásica** vs **Premium** y considerando envío Full/local.
+4. **Control de rotación:** Un margen alto sin ventas reales no aprueba; el modelo expondrá los campos financieros listos para filtrarse por `sold_badge_min` y `organic_score` en Fase 4.
+
+### La Fórmula Financiera (por escenario y régimen aduanero):
+* **Costo puesto en USD ($K$):**
+  $$K = \text{Precio\_USD} + \text{Tax\_Origen\_USD} + \text{Flete\_Intl\_USD} + \text{Impuestos\_Import\_USD}(K_{\text{CIF}}, \text{origen})$$
+* **Utilidad neta (orgánica por defecto, con $c_{\text{ads}} = 0$):**
+  $$U = P \cdot (1 - c_{\text{meli}} - c_{\text{ads}} - r_{\text{prov}}) - F_{\text{fijo+envío}} - O_{\text{empaque+local}} - K \cdot \text{TRM}_{\text{ef}}$$
 * **Margen neto:**
   $$M = \frac{U}{P}$$
 * **TRM Efectiva de Quiebre** (dólar efectivo máximo para cumplir el margen mínimo $m_{\min}$):
-  $$\text{TRM}_{\text{ef}}^* = \frac{P \cdot (1 - c - m_{\min}) - F - O}{K}$$
+  $$\text{TRM}_{\text{ef}}^* = \frac{P \cdot (1 - c_{\text{meli}} - c_{\text{ads}} - r_{\text{prov}} - m_{\min}) - F_{\text{fijo+envío}} - O_{\text{empaque+local}}}{K}$$
 * **TRM Oficial de Quiebre:**
   $$\text{TRM}^* = \frac{\text{TRM}_{\text{ef}}^*}{1 + \text{sobrecosto}}$$
 
 Donde:
-* $P$ = Precio de venta en Mercado Libre (COP).
-* $c$ = Comisión porcentual exacta de Mercado Libre para ese escenario `(category_id, P, listing_type_id)`, consultada vía `/sites/MCO/listing_prices` y persistida (usando `config.yaml` solo como respaldo offline).
-* $F$ = Costos fijos por venta en pesos (cargo fijo reportado por `listing_prices` + costo de envío gratis asumido según tabla logística).
-* $O$ = Otros costos en pesos independientes del dólar (empaque, courier local, provisión de riesgo/garantía, retenciones si aplican).
-* $K$ = Costo del producto puesto en Colombia expresado **en dólares** (precio compra origen + sales tax + flete internacional en USD + arancel proporcional).
+* $P$ = Precio objetivo de venta en Mercado Libre (COP).
+* $c_{\text{meli}}$ = Comisión porcentual exacta según `(category_id, P, listing_type_id)` vía `/sites/MCO/listing_prices` + caché en `listing_fee_quotes`.
+* $c_{\text{ads}}$ = Tasa de pauta publicitaria (`0.0` por defecto bajo estrategia orgánica; parametrizable en simulaciones).
+* $r_{\text{prov}}$ = Provisión por riesgo/devoluciones/garantía (`3%` en `config.yaml`).
+* $F_{\text{fijo+envío}}$ = Cargo fijo de Meli en tickets bajos + costo de envío asumido por el vendedor (`free_shipping_min_cop`).
+* $O_{\text{empaque+local}}$ = Empaque, transporte local de entrega y retenciones si aplican.
 * $\text{TRM}_{\text{ef}}$ = TRM oficial $\times (1 + \text{sobrecosto tarjeta/medio de pago})$.
 
 ### Qué se construye:
-- `src/costing.py`: Funciones de consulta/caché de tarifa dinámica (`/sites/MCO/listing_prices`), costo puesto, margen y TRM de quiebre analítica.
-- `tests/test_costing.py`: Pruebas automáticas (`pytest`) con casos conocidos y distintos rangos de precio/categoría.
+- `src/costing.py`: Cálculo de Landed Cost multi-origen (EE. UU. vs China / `<= $200` vs `> $200`), consulta/caché de tarifa dinámica (`/sites/MCO/listing_prices`), simulador Clásica vs Premium, margen neto y TRM de quiebre.
+- `tests/test_costing.py`: Pruebas automáticas (`pytest`) cubriendo los 3 regímenes aduaneros, múltiples sectores (Computación, Herramientas, Belleza), tickets bajos con `fixed_fee`, Clásica vs Premium y casos límite.
 - `notebooks/02_calibracion_ventas_reales.ipynb`.
 
 ### Cómo se hace:
-1. Confirmar con fuentes oficiales (DIAN y courier/Amazon Direct) aranceles e IVA vigentes en importaciones pequeñas (< $200 USD / TLC y > $200 USD).
-2. Cargar en la tabla `orders` tus **ventas reales históricas** (apoyados en `/orders/search` y tus comprobantes bancarios/de envío) con todos los costos reales que pagaste.
-3. Consultar y guardar la tarifa real de `/sites/MCO/listing_prices` para cada escenario en lugar de asumir un porcentaje fijo universal.
-4. Correr la calculadora sobre esas ventas reales y comparar margen calculado vs. margen real; calibrar `config.yaml` hasta que la diferencia sea mínima y explicable.
-5. Parametrizar la tasa real de sobrecosto de tu medio de pago.
+1. Verificar umbrales reales de envío gratis y `fixed_fee` en `/sites/MCO/listing_prices` (precios `< $60k`, `$60k–$90k`, `> $90k`) y actualizar `config.yaml` con precisión.
+2. Cargar en la tabla `orders` las **ventas reales históricas de Julián** (apoyados en `/orders/search?seller={my_id}` para Mercado Libre y comprobantes reales de Amazon/casillero/banco + ventas de referencia previas).
+3. Correr la calculadora sobre esas ventas reales comparando margen proyectado vs margen real (incluyendo libra real de casillero y TRM cobrada por el banco).
+4. Calibrar `config.yaml` (`card_fx_spread`, `courier_rate_per_lb_cop`, envío Meli, provisiones) hasta que la diferencia contra las ventas reales sea mínima y explicable.
 
-* **Listo cuando:** La calculadora consulta y guarda la tarifa aplicable por escenario y reproduce el margen real de tus ventas pasadas con una diferencia pequeña y explicable.
+* **Listo cuando:** La calculadora consulta y guarda la tarifa aplicable por escenario multi-sector, distingue correctamente EE. UU. vs China (`<= $200` / `> $200` USD) y reproduce el margen real de las ventas históricas de Julián con una diferencia pequeña y explicable.
 
 ---
 
@@ -180,7 +192,8 @@ Donde:
 
 ## 📌 Supuestos Operativos Validados
 * **Condición de producto:** Solo producto nuevo (cero reacondicionados ni usados).
-* **Nicho inicial:** Sector de Computación y PC (`MCO1648`: piloto inicial con Memorias RAM `MCO1694`, ampliando luego a SSDs, monitores y periféricos), manteniendo flexibilidad para evaluar oportunidades puntuales ("gangazos") en otros sectores.
+* **Nicho inicial y expansión:** Sector de Computación y PC (`MCO1648`: piloto inicial con Memorias RAM `MCO1694`, SSDs, procesadores, monitores y periféricos) + radar multi-sector activo en tendencias/tarifas (`MCO` general, `MCO1000` Electrónica/Audio, `MCO1144` Videojuegos, `MCO1246` Belleza, `MCO175794` Herramientas) para detectar "gangazos" de alta rotación fuera de tecnología.
+* **Estrategia comercial orgánico-primero:** Cero gasto en publicidad (`ads = 0`) por defecto; prioridad a productos con demanda comprobada (`sold_badge_min`, tendencias persistentes) y ventaja competitiva vía entrega local/Full frente a vendedores sin Full o `Compra Internacional`.
 * **Proveedores iniciales:** Amazon US y eBay Oficial.
 * **Canales:** Mercado Libre como canal central; Facebook Marketplace como tarea manual de apoyo publicitario.
 * **Parámetros:** Margen mínimo y valores de respaldo centralizados en `config.yaml`; tarifas reales de Mercado Libre consultadas por escenario vía API en Fase 3.

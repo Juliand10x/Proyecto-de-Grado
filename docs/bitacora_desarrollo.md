@@ -179,15 +179,38 @@ Este documento es el **diario de ingeniería vivo** del proyecto. Registra crono
    * Realizada entre el **6 y 9 de Diciembre, 2026** mientras corre la ventana de 5 días de la Fase 2 (sin violar la Regla 1).
    * Se evaluaron tiendas de EE. UU. (Amazon US, eBay Browse API gratuita, B&H Photo, Newegg/tienda en eBay, Woot, Best Buy, Monoprice, Walmart, DailySteals, DealNews), mayoristas B2B/China (1688, Alibaba, AliExpress Choice, Temu), cashback (*Rakuten*) y agregadores (PCPartPicker, Keepa, SerpApi, Slickdeals RSS).
    * Hallazgo fiscal crítico para Fase 3: envíos $\le \$200$ USD desde **EE. UU. (TLC)** pagan **0% IVA / 0% arancel**, mientras que envíos $\le \$200$ USD desde **China** (AliExpress/Temu) **sí pagan 19% de IVA** (y > \$200 USD pagan 10% arancel + 19% IVA). Temu descartado para hardware PC crítico por riesgo de falsificaciones.
-7. **Seguimiento Automático de Fase 2 (Corte 9 de Diciembre, 2026):**
-   * `MeliArbitrageDailyJob` lleva **4 días seguidos ejecutando sin errores (`LastTaskResult = 0`)**: `2026-12-06` a `2026-12-09 UTC` (con auto-renovación OAuth funcionando en segundo plano y TRM actualizada automáticamente a `$3.490,52 COP`).
-   * **Falta 1 ejecución más (hoy 9 de diciembre a las 8:00 PM COT)** para completar los **5 días continuos** del criterio de cierre de la Fase 2.
+7. **Seguimiento Automático y Cierre de Fase 2 (10 Días Continuos — Corte 14–15 de Diciembre, 2026):**
+   * `MeliArbitrageDailyJob` superó la meta de 5 días continuos alcanzando **10 días UTC consecutivos (`2026-12-06` a `2026-12-15`)** con `LastTaskResult = 0` y `0` errores en `logs/daily_job.log` (el parámetro `-StartWhenAvailable` recuperó automáticamente una noche con el equipo apagado el 10 de diciembre).
+
+---
+
+## 🗓️ Hito 5: Cierre de Fase 2, Radar Multi-Sector, Señales Orgánicas sin Ads y Revisión de Fase 3
+* **Fecha:** 14 de Diciembre, 2026 (`21:30–21:40 COT / UTC-5`; registros UTC `2026-12-15T02:34Z`)
+* **Fase del Roadmap:** Fase 2 (**Completada y aprobada**) $\rightarrow$ Revisión pre-ejecución de Fase 3
+* **Objetivo:** Auditar la ventana de captura automática, incorporar señales estructuradas de demanda real y ventaja orgánica sin pagar publicidad, ampliar la captura a categorías multi-sector y ajustar el diseño de Fase 3 con la evidencia recogida.
+
+### 🔍 Hallazgos Empíricos al Cierre de Fase 2:
+1. **Diferencia real de comisiones por sector (`/sites/MCO/listing_prices` a `$150.000 COP`):**
+   * **Herramientas (`MCO175794`):** `14.0%` Clásica / `17.0%` Premium.
+   * **Computación (`MCO1648`, `MCO1693`, `MCO1694`, `MCO430796`, `MCO447778`):** `15.5%` Clásica / `18.5%` Premium.
+   * **Belleza y Cuidado Personal (`MCO1246`):** `16.5%` Clásica / `19.5%` Premium.
+   * *Conclusión:* Confirma que no se puede asumir una comisión única en Fase 3; cada oportunidad debe cotizar su categoría y precio exacto.
+2. **Dinámica de tendencias y demanda orgánica:** En `MCO1648` los puestos `1–10` rotan diariamente (incluyendo `"productos full"` en Top 4, lo que valida que Full atrae tráfico orgánico sin Ads), mientras los puestos `11–50` actúan como cola persistente.
+
+### 🟢 Mejoras Aplicadas para Pulir la Fase 2:
+1. **Expansión Multi-Sector ([config.yaml](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/config.yaml), [src/collect_meli.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/collect_meli.py)):**
+   * Se corrigió `collect_fee_quotes` (antes tomaba solo `tracked_cats[:2]`) para cotizar todas las `fee_quote_categories`.
+   * Se agregaron categorías radar fuera de PC (`MCO1000` Electrónica/Audio, `MCO1144` Videojuegos, `MCO1246` Belleza y Cuidado Personal, `MCO175794` Herramientas), capturando **300 tendencias diarias** y **8 categorías**.
+2. **Demanda Real y Tráfico Orgánico sin Ads ([src/database.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/database.py), [src/reference_prices.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/reference_prices.py), [src/capture_bridge.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/capture_bridge.py)):**
+   * Se añadieron las columnas estructuradas `sold_badge_min`, `is_best_seller` y `competitor_uses_ads` en `reference_prices` (con migración segura en `init_db`, actualización de CSV y detección automática en el Bookmarklet Chrome).
+   * Se creó [src/signals_report.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/signals_report.py) para rankear oportunidades por tracción comprobada (`+25` a `+1000` vendidos), baja saturación de categoría (`MCO1693` ~5.2k vs `MCO447778` ~74k) y ventaja orgánica sin Ads frente a competidores sin Full o `Compra Internacional`.
+3. **Pruebas y verificación:** `pytest` ampliado a **32 pruebas unitarias pasando (100%)** y corrida real verificada (`2026-12-15T02:34Z`) con `30` cotizaciones nuevas de tarifas y `200` tendencias multi-sector nuevas guardadas.
 
 ---
 
 ## 📊 Resumen Estadístico al Día de Hoy
 
-* **Fases del Roadmap:** Fase 0 (100%), Fase 1 (100%), Fase 2 (**4 de 5 días continuos completados sin fallos**, 9 referencias + 5 hardware = 14 productos en `reference_prices`).
-* **Pruebas Automatizadas:** 30 pruebas unitarias creadas, 30 pasando (100% efectividad).
-* **Tablas en Base de Datos:** 11 tablas relacionales e históricas en `data/meli.db` (8.401 registros de TRM + 400 registros de tendencias acumuladas + 14 referencias piloto).
+* **Fases del Roadmap:** Fase 0 (100%), Fase 1 (100%), Fase 2 (**100% — 10 días UTC consecutivos, 14 referencias piloto con señales orgánicas, radar multi-sector activo**), Fase 3 (En revisión previa a su ejecución).
+* **Pruebas Automatizadas:** **32 pruebas unitarias** creadas, **32 pasando (100%)**.
+* **Tablas en Base de Datos (`data/meli.db`):** 11 tablas relacionales e históricas (`8.405` registros de TRM, `1.200` tendencias acumuladas en 6 ámbitos, `53` snapshots de categorías, `150` cotizaciones de tarifas, `20` snapshots propios y `14` referencias piloto).
 * **Commits en Git:** Sincronizado en la rama `main` de GitHub.

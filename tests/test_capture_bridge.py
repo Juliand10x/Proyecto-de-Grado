@@ -37,6 +37,9 @@ def test_normalize_and_persist_capture(temp_env):
             "observed_price_cop": "219.900",
             "min_competitor_price_cop": 199900,
             "is_full": True,
+            "sold_badge_min": 50,
+            "is_best_seller": True,
+            "competitor_uses_ads": False,
             "ml_url": "https://articulo.mercadolibre.com.co/MCO-12345",
         },
         db_path=db_path,
@@ -49,6 +52,9 @@ def test_normalize_and_persist_capture(temp_env):
     latest = get_latest_reference_prices(db_path=db_path)
     assert len(latest) == 1
     assert latest[0]["is_full"] == 1
+    assert latest[0]["sold_badge_min"] == 50
+    assert latest[0]["is_best_seller"] == 1
+    assert latest[0]["competitor_uses_ads"] == 0
 
 
 def test_normalize_rejects_missing_price():

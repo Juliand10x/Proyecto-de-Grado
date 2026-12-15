@@ -47,6 +47,20 @@ def test_validate_rejects_used_and_invalid_price():
             "observed_date": "2026-12-05",
         })
 
+    clean = validate_reference_record({
+        "product_key": "ram-test",
+        "title": "RAM Nueva",
+        "category_id": "MCO1694",
+        "observed_price_cop": 180000,
+        "sold_badge_min": "+100",
+        "is_best_seller": "si",
+        "competitor_uses_ads": "no",
+        "observed_date": "2026-12-05",
+    })
+    assert clean["sold_badge_min"] == 100
+    assert clean["is_best_seller"] == 1
+    assert clean["competitor_uses_ads"] == 0
+
 
 def test_append_only_history_preserved(temp_db: Path):
     """Asegura que los cambios de precio crean historial sin sobrescribir el anterior."""

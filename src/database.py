@@ -152,6 +152,9 @@ CREATE TABLE IF NOT EXISTS reference_prices (
     min_competitor_price_cop REAL,
     is_full INTEGER NOT NULL DEFAULT 0,
     condition TEXT NOT NULL DEFAULT 'new',
+    sold_badge_min INTEGER,               -- Piso visible de ventas (+25, +100, +1000)
+    is_best_seller INTEGER NOT NULL DEFAULT 0,     -- Etiqueta "Más vendido"
+    competitor_uses_ads INTEGER NOT NULL DEFAULT 0,-- Etiqueta "Promocionado" en referencia
     curated_by TEXT NOT NULL DEFAULT 'julian',
     source_note TEXT,
     observed_date TEXT NOT NULL,          -- YYYY-MM-DD
@@ -210,11 +213,26 @@ def get_db_connection(db_path: Optional[Path] = None) -> sqlite3.Connection:
     return conn
 
 
+def _ensure_column(
+    conn: sqlite3.Connection,
+    table: str,
+    column: str,
+    definition: str,
+) -> None:
+    """Agrega una columna si aún no existe en tablas previas (migración segura)."""
+    cols = {row["name"] for row in conn.execute(f"PRAGMA table_info({table});").fetchall()}
+    if column not in cols:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition};")
+
+
 def init_db(db_path: Optional[Path] = None) -> None:
     """Ejecuta el script DDL de creación de tablas en la base de datos."""
     conn = get_db_connection(db_path)
     try:
         conn.executescript(SCHEMA_SQL)
+        _ensure_column(conn, "reference_prices", "sold_badge_min", "INTEGER")
+        _ensure_column(conn, "reference_prices", "is_best_seller", "INTEGER NOT NULL DEFAULT 0")
+        _ensure_column(conn, "reference_prices", "competitor_uses_ads", "INTEGER NOT NULL DEFAULT 0")
         conn.commit()
     finally:
         conn.close()

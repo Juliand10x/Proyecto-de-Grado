@@ -338,12 +338,13 @@ def run_meli_collection(
 
     trends_cats = cfg.get("trends_categories", ["", "MCO1648"])
     tracked_cats = cfg.get("tracked_categories", ["MCO1694", "MCO430796", "MCO1648"])
+    fee_cats = cfg.get("fee_quote_categories", tracked_cats)
     fee_prices = cfg.get("fee_quote_reference_prices_cop", [150000, 250000])
 
     summary: Dict[str, Any] = {}
     summary["trends"] = collect_trends(meli, trends_cats, db_path=db_path, raw_dir=raw_dir)
     summary["categories"] = collect_category_snapshots(meli, tracked_cats, db_path=db_path, raw_dir=raw_dir)
-    summary["fee_quotes"] = collect_fee_quotes(meli, tracked_cats[:2], fee_prices, db_path=db_path, raw_dir=raw_dir)
+    summary["fee_quotes"] = collect_fee_quotes(meli, fee_cats, fee_prices, db_path=db_path, raw_dir=raw_dir)
     summary["own_listings"] = collect_own_listings(meli, db_path=db_path, raw_dir=raw_dir)
     return summary
 
