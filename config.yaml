@@ -3,28 +3,38 @@
 
 app:
   name: "Arbitraje E-Commerce Mercado Libre"
-  version: "1.0.0"
+  version: "1.1.0"
   country: "MCO"  # Mercado Libre Colombia
 
 finance:
   min_net_margin: 0.20           # 20% margen neto mínimo deseado
-  card_fx_spread: 0.02           # 2% sobrecosto bancario sobre la TRM oficial
+  card_fx_spread: 0.02           # 2% sobrecosto bancario sobre la TRM oficial (a calibrar con órdenes reales)
   provision_risk_rate: 0.03      # 3% provisión de garantía/devoluciones sobre precio de venta
+  ad_spend_rate: 0.0             # 0% pauta por defecto (estrategia orgánica sin Ads)
 
 mercadolibre:
-  # Valores de referencia/respaldo (fallback) observados en pruebas puntuales ($60k-$200k COP).
-  # NO asumir como regla universal: en Fase 3 la tarifa aplicable se consulta dinámicamente
-  # vía /sites/MCO/listing_prices según categoría, precio y tipo de publicación.
+  # Valores de respaldo (fallback) verificados empíricamente vía /sites/MCO/listing_prices y órdenes reales.
+  # En Fase 3 la calculadora consulta y cachea /sites/MCO/listing_prices y /users/{id}/shipping_options/free.
   commission_rates:
-    ram_memory: 0.155            # Respaldo puntual MCO1694 Clásica (15.5% observado)
-    solid_state_drive: 0.155     # Respaldo puntual MCO430796 Clásica (15.5% observado)
-    portable_monitors: 0.155     # Respaldo puntual MCO1648 Clásica (15.5% observado)
+    MCO1656: 0.125               # Monitores (12.5% Clásica verificado en orden real + API)
+    MCO175794: 0.140             # Herramientas (14.0% Clásica verificado vía API)
+    MCO90069: 0.150              # Intercomunicadores/Accesorios Moto (15.0% verificado en orden real)
+    MCO1694: 0.155               # Memorias RAM (15.5% Clásica verificado)
+    MCO430796: 0.155             # Discos y Accesorios SSD/HDD (15.5% Clásica verificado)
+    MCO1693: 0.155               # Procesadores (15.5% Clásica verificado)
+    MCO447778: 0.155             # Accesorios PC Gaming (15.5% Clásica verificado)
+    MCO1648: 0.155               # Computación raíz (15.5% Clásica verificado)
+    MCO1246: 0.165               # Belleza y Cuidado Personal (16.5% Clásica verificado)
+    ram_memory: 0.155
+    solid_state_drive: 0.155
+    portable_monitors: 0.125
     default: 0.155
-  premium_commission_rate: 0.185 # Respaldo puntual Premium en Computación/RAM (18.5% observado)
-  fixed_fee_threshold_cop: 90000 # Publicaciones menores a este valor pagan cargo fijo adicional
-  fixed_fee_cop: 3500            # Costo fijo aproximado por venta baja
-  free_shipping_min_cop: 90000   # A partir de este valor se exige envío gratis (asumido por vendedor)
-  default_shipping_cost_cop: 18000 # Costo promedio de Mercado Envíos asumido
+  premium_commission_delta: 0.03 # Diferencia observada Clásica -> Premium (+3.0 puntos porcentuales)
+  premium_commission_rate: 0.185 # Respaldo Premium Computación
+  fixed_fee_threshold_cop: 90000 # Umbral de referencia ticket bajo
+  fixed_fee_cop: 0               # Verificado en $0 entre $30k y $150k para categorías foco (API manda si aplica)
+  free_shipping_min_cop: 60000   # Umbral de envío gratis obligatorio/referencia en Colombia
+  default_shipping_cost_cop: 8500 # Respaldo envío paquete estándar (~500g-1.2kg verificado en $8.2k-$8.5k; monitores ~$15.2k)
   trends_categories:
     - ""                         # Tendencias generales Colombia (/trends/MCO) - radar multi-sector
     - "MCO1648"                  # Computación (/trends/MCO/MCO1648) - nicho principal
@@ -45,7 +55,7 @@ mercadolibre:
     - "MCO1694"                  # Memorias RAM
     - "MCO430796"                  # Discos y Accesorios (SSD/HDD)
     - "MCO1693"                  # Procesadores
-    - "MCO447778"                # Accesorios para PC Gaming
+    - "MCO447778"                  # Accesorios para PC Gaming
     - "MCO1648"                  # Computación (raíz)
     - "MCO1246"                  # Belleza y Cuidado Personal
     - "MCO175794"                # Herramientas
@@ -55,10 +65,14 @@ mercadolibre:
     - 500000
 
 logistics:
-  courier_rate_per_lb_cop: 18000 # Tarifa estándar de casillero en Miami por libra
+  courier_rate_per_lb_cop: 18000 # Tarifa estándar estimada de casillero por libra (a calibrar con órdenes reales)
   packaging_cost_cop: 3000       # Costo local de empaque, caja y cinta
+  default_dimensions_cm: "20x15x5"
 
 taxes:
-  import_threshold_usd: 200.0    # Límite exención arancel TLC EE.UU.
-  default_iva_rate: 0.19         # 19% IVA Colombia si aplica
-  default_tariff_rate: 0.05      # 5% o 0% según subpartida arancelaria
+  import_threshold_usd: 200.0    # Tope USD FOB para régimen de mínimos / tráfico postal
+  default_iva_rate: 0.19         # 19% IVA Colombia (China <= $200 y cualquier origen > $200)
+  over_threshold_tariff_rate: 0.10 # 10% arancel modalidad courier/urgente > $200 USD
+  default_tariff_rate: 0.10      # Alias retrocompatible
+  us_tlc_tariff_rate: 0.0        # 0% arancel / 0% IVA bajo TLC EE. UU. <= $200 USD FOB
+  us_sales_tax_rate: 0.07        # 7% sales tax estimado en casillero Miami (0.0 si envío directo o exento)

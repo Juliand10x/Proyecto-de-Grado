@@ -70,6 +70,7 @@ Consultar [ROADMAP.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Li
 │   ├── reference_prices.py # Registro curado append-only de precios competidores + wizard
 │   ├── capture_bridge.py   # Puente local 1-clic (Bookmarklet Chrome) de respaldo
 │   ├── signals_report.py   # Reporte de tendencias orgánicas, saturación y ventaja sin Ads
+│   ├── costing.py          # [Fase 3] Landed Cost DIAN, tarifas Meli y TRM de quiebre
 │   └── daily_job.py     # Orquestador diario con logging rotativo
 └── tests/               # Pruebas unitarias automatizadas con pytest
     ├── test_smoke.py
@@ -81,6 +82,7 @@ Consultar [ROADMAP.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Li
     ├── test_reference_prices.py
     ├── test_capture_bridge.py
     ├── test_signals_report.py
+    ├── test_costing.py
     └── test_daily_job.py
 ```
 
