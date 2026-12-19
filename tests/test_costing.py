@@ -243,3 +243,33 @@ def test_sync_meli_orders_to_db_idempotent(tmp_path: Path):
     assert row["sale_price_cop"] == 851314.0
     assert row["platform_fee_cop"] == 131954.0
     assert row["local_shipping_cop"] == 8200.0
+
+
+def test_sync_meli_orders_skips_ignored_orders(tmp_path: Path):
+    """Omite órdenes marcadas como anómalas en ignored_order_ids (ej. compras por error)."""
+    db_path = tmp_path / "ignored.db"
+    init_db(db_path)
+
+    client = MagicMock()
+    client.request.side_effect = [
+        _mock_resp({"id": 1460105780}),
+        _mock_resp({
+            "results": [
+                {
+                    "id": 2000020102154810,
+                    "status": "paid",
+                    "date_closed": "2026-12-09T15:12:32.000-04:00",
+                    "total_amount": 58435,
+                    "order_items": [{"item": {"title": "Intercomunicador Moto"}, "sale_fee": 8765}],
+                }
+            ]
+        }),
+    ]
+
+    res = sync_meli_orders_to_db(
+        client=client,
+        db_path=db_path,
+        raw_dir=tmp_path / "raw",
+        ignored_order_ids=["2000020102154810"],
+    )
+    assert res == {"fetched": 1, "inserted": 0, "skipped": 1}

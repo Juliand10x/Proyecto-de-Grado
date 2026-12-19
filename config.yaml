@@ -64,6 +64,43 @@ mercadolibre:
     - 150000
     - 250000
     - 500000
+  ignored_order_ids:
+    - "2000020102154810"         # Compra errónea con reembolso parcial (excluida del histórico de calibración)
+
+sourcing:
+  require_new_condition: true    # Regla estricta: únicamente producto nuevo (cero usados/reacondicionados)
+  suppliers:
+    amazon_us:
+      origin_country: "US"
+      method: "watchlist_and_deals"
+    ebay_us:
+      origin_country: "US"
+      method: "browse_api_new_only"
+    bhphoto:
+      origin_country: "US"
+      method: "aggregator_and_watchlist"
+    woot:
+      origin_country: "US"
+      method: "deals_feed_new_only"
+    newegg:
+      origin_country: "US"
+      method: "ebay_official_store_and_deals"
+    walmart:
+      origin_country: "US"
+      method: "deals_and_watchlist"
+    monoprice:
+      origin_country: "US"
+      method: "watchlist"
+    aliexpress_choice:
+      origin_country: "CN"       # Aplica 19% IVA DIAN desde $1 USD
+      method: "watchlist_choice_top_brand"
+    temu:
+      origin_country: "CN"       # Aplica 19% IVA DIAN desde $1 USD
+      method: "watchlist_non_critical_only"
+      blocked_categories:        # Riesgo de capacidad falsa/reempaque en componentes críticos internos
+        - "MCO1694"              # Memorias RAM
+        - "MCO430796"            # Discos SSD/HDD
+        - "MCO1693"              # Procesadores
 
 logistics:
   courier_rate_per_lb_cop: 18000 # Tarifa estándar estimada de casillero por libra (a calibrar con órdenes reales)

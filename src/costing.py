@@ -498,12 +498,25 @@ def sync_meli_orders_to_db(
     client: Optional[MeliClient] = None,
     db_path: Optional[Path] = None,
     raw_dir: Optional[Path] = None,
+    ignored_order_ids: Optional[List[str]] = None,
+    config: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, int]:
     """
     Sincroniza órdenes reales pagadas del vendedor en Mercado Libre hacia la tabla `orders`
-    para iniciar la calibración financiera (sin sobrescribir registros ya calibrados).
+    para iniciar la calibración financiera (sin sobrescribir registros ya calibrados y
+    omitiendo órdenes excluidas en config.yaml).
     """
     init_db(db_path)
+    cfg = config if config is not None else load_costing_config()
+    ignored_set = {
+        str(oid)
+        for oid in (
+            ignored_order_ids
+            if ignored_order_ids is not None
+            else cfg.get("mercadolibre", {}).get("ignored_order_ids", [])
+        )
+    }
+
     meli = client or MeliClient(env_path=ROOT_DIR / ".env")
     me = meli.request("GET", "/users/me")
     me.raise_for_status()
@@ -522,6 +535,9 @@ def sync_meli_orders_to_db(
             if order.get("status") != "paid":
                 continue
             oid = str(order["id"])
+            if oid in ignored_set:
+                skipped += 1
+                continue
             exists = conn.execute(
                 "SELECT 1 FROM orders WHERE reference_code = ? LIMIT 1;",
                 (oid,),

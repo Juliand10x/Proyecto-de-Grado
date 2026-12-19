@@ -34,15 +34,18 @@ CREATE TABLE IF NOT EXISTS ml_listings (
     captured_at TEXT NOT NULL
 );
 
--- 2. Catálogo de productos vigilados en proveedores externos (Amazon, eBay)
+-- 2. Catálogo de productos vigilados en proveedores externos (Amazon, eBay, AliExpress, Temu, etc.)
 CREATE TABLE IF NOT EXISTS source_products (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    source TEXT NOT NULL,              -- 'amazon', 'ebay'
-    source_id TEXT NOT NULL,           -- ASIN o eBay Item ID
+    source TEXT NOT NULL,              -- 'amazon_us', 'ebay_us', 'aliexpress_choice', 'temu', 'bhphoto', etc.
+    source_id TEXT NOT NULL,           -- ASIN, eBay Item ID o SKU origen
     title TEXT NOT NULL,
     brand TEXT,
     model TEXT,
     part_number TEXT,
+    origin_country TEXT NOT NULL DEFAULT 'US', -- 'US' (TLC) o 'CN' (China/otros)
+    condition TEXT NOT NULL DEFAULT 'new',     -- Únicamente 'new'
+    category_hint TEXT,
     specs_json TEXT,                   -- JSON con specs (capacidad, velocidad, etc.)
     current_price_usd REAL,
     shipping_usd REAL DEFAULT 0.0,
@@ -51,10 +54,11 @@ CREATE TABLE IF NOT EXISTS source_products (
     UNIQUE(source, source_id)
 );
 
--- 3. Equivalencias curadas manualmente entre Mercado Libre y proveedores
+-- 3. Equivalencias curadas manualmente entre Mercado Libre (reference_prices o propio) y proveedores
 CREATE TABLE IF NOT EXISTS product_matches (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    ml_item_id TEXT NOT NULL,
+    ml_item_id TEXT,                   -- Opcional: ID publicación propia en ml_listings
+    reference_product_key TEXT,        -- Clave curada en reference_prices (Arquitectura Híbrida)
     source_product_id INTEGER NOT NULL,
     curated_by TEXT DEFAULT 'julian',
     curation_status TEXT DEFAULT 'approved', -- 'approved', 'rejected', 'pending'
@@ -62,7 +66,7 @@ CREATE TABLE IF NOT EXISTS product_matches (
     created_at TEXT NOT NULL,
     FOREIGN KEY(ml_item_id) REFERENCES ml_listings(id),
     FOREIGN KEY(source_product_id) REFERENCES source_products(id),
-    UNIQUE(ml_item_id, source_product_id)
+    UNIQUE(reference_product_key, source_product_id)
 );
 
 -- 4. Histórico diario de la TRM oficial de Colombia
@@ -225,6 +229,52 @@ def _ensure_column(
         conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition};")
 
 
+def _migrate_product_matches_if_needed(conn: sqlite3.Connection) -> None:
+    """
+    Migra `product_matches` desde el esquema inicial de Fase 1 (`ml_item_id NOT NULL`)
+    al esquema híbrido de Fase 4 (`reference_product_key` + `ml_item_id` opcional).
+    """
+    cols = {row["name"] for row in conn.execute("PRAGMA table_info(product_matches);").fetchall()}
+    if "reference_product_key" in cols:
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_product_matches_ref ON product_matches(reference_product_key);"
+        )
+        return
+
+    conn.execute("PRAGMA foreign_keys = OFF;")
+    try:
+        conn.executescript(
+            """
+            CREATE TABLE product_matches_new (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ml_item_id TEXT,
+                reference_product_key TEXT,
+                source_product_id INTEGER NOT NULL,
+                curated_by TEXT DEFAULT 'julian',
+                curation_status TEXT DEFAULT 'approved',
+                notes TEXT,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(ml_item_id) REFERENCES ml_listings(id),
+                FOREIGN KEY(source_product_id) REFERENCES source_products(id),
+                UNIQUE(reference_product_key, source_product_id)
+            );
+            INSERT INTO product_matches_new (
+                id, ml_item_id, reference_product_key, source_product_id,
+                curated_by, curation_status, notes, created_at
+            )
+            SELECT id, ml_item_id, NULL, source_product_id,
+                   curated_by, curation_status, notes, created_at
+            FROM product_matches;
+            DROP TABLE product_matches;
+            ALTER TABLE product_matches_new RENAME TO product_matches;
+            CREATE INDEX IF NOT EXISTS idx_product_matches_status ON product_matches(curation_status);
+            CREATE INDEX IF NOT EXISTS idx_product_matches_ref ON product_matches(reference_product_key);
+            """
+        )
+    finally:
+        conn.execute("PRAGMA foreign_keys = ON;")
+
+
 def init_db(db_path: Optional[Path] = None) -> None:
     """Ejecuta el script DDL de creación de tablas en la base de datos."""
     conn = get_db_connection(db_path)
@@ -233,6 +283,10 @@ def init_db(db_path: Optional[Path] = None) -> None:
         _ensure_column(conn, "reference_prices", "sold_badge_min", "INTEGER")
         _ensure_column(conn, "reference_prices", "is_best_seller", "INTEGER NOT NULL DEFAULT 0")
         _ensure_column(conn, "reference_prices", "competitor_uses_ads", "INTEGER NOT NULL DEFAULT 0")
+        _ensure_column(conn, "source_products", "origin_country", "TEXT NOT NULL DEFAULT 'US'")
+        _ensure_column(conn, "source_products", "condition", "TEXT NOT NULL DEFAULT 'new'")
+        _ensure_column(conn, "source_products", "category_hint", "TEXT")
+        _migrate_product_matches_if_needed(conn)
         conn.commit()
     finally:
         conn.close()

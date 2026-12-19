@@ -142,17 +142,21 @@ Donde:
 * **Por qué aquí:** Ya se tienen las señales de demanda y precios de referencia (Fase 2) y la calculadora calibrada (Fase 3). Falta automatizar la oferta internacional y el vínculo entre ambas.
 
 ### Qué se construye:
-- `src/sources/amazon_watchlist.py`: Revisa precios de una **lista de ASINs** preseleccionada.
-- `src/sources/ebay.py`: Consulta la API oficial de eBay (solo producto nuevo).
-- `data/watchlist.csv`: Lista de productos vigilados (hardware PC + eventuales candidatos puntuales).
-- `data/matches.csv` / tabla `product_matches`: Equivalencias **curadas manualmente por Julián** entre el producto proveedor y el precio de referencia en Colombia (`reference_prices`).
-- `src/opportunities.py`: Cruza oferta internacional, `reference_prices`, tarifa dinámica Meli y TRM para generar fichas.
+- `src/sources/ebay.py`: Conector oficial vía **eBay Browse API** (`Client Credentials`, condición estricta `NEW`, incluyendo tienda oficial de Newegg en eBay y vendedores Top-Rated).
+- `src/sources/amazon_watchlist.py`: Revisor de precios para tu **lista curada de ASINs** (captura asistida / Playwright o puente Chrome sin bloqueos) y tiendas US sin API pública (`B&H Photo`, `Walmart`, `Monoprice`).
+- `src/sources/deals_feed.py`: Radar gratuito multi-tienda vía RSS (`Slickdeals`, `r/buildapcsales`, `DealNews`) cubriendo **Amazon, Newegg, B&H, Woot, Walmart y ofertas multi-sector**.
+- `src/sources/china_watchlist.py` *(o módulo unificado en `src/sources/`)*: Seguimiento curado en **AliExpress Choice / Top Brand** y **Temu** (condición estricta `new`, aplicando automáticamente el **19% de IVA DIAN** en `costing.py` y bloqueando Temu en componentes internos críticos como RAM/SSD/CPU por riesgo de falsificaciones).
+- `data/watchlist.csv`: Lista unificada de productos vigilados (hardware PC + candidatos multi-sector).
+- `data/matches.csv` / tabla `product_matches`: Equivalencias **curadas manualmente por Julián** entre `source_products` y `reference_prices.product_key` (esquema migrado).
+- `src/opportunities.py`: Cruza oferta internacional (EE. UU. y China), `reference_prices`, tarifa dinámica Meli y TRM para generar fichas orgánicas sin Ads.
 
 ### Cómo se hace:
-1. Comenzar con **dos proveedores**: Amazon (Watchlist) y eBay (solo nuevo).
-2. Para cada producto priorizado de la Watchlist (orientada por las tendencias de Fase 2 y tu conocimiento técnico de hardware PC), buscar el equivalente y emparejarlo por **número de parte, modelo y capacidad**, aprobado por Julián.
-3. Calcular para cada pareja el margen neto y la TRM de quiebre usando los precios de referencia vigentes en `reference_prices`.
-4. Generar la **Ficha de Oportunidad**: producto, link de compra, precio en origen, costo puesto, precio de referencia sugerido en Meli, tarifa Meli aplicable, margen neto, TRM de quiebre y nivel de confianza.
+1. Cubrir el abanico multi-proveedor en **solo producto nuevo (`condition = 'new'`)**:
+   * **EE. UU. (0% IVA $\le \$200$ USD TLC):** Amazon US, eBay US Oficial (incluye Newegg en eBay), B&H Photo, Woot!, Walmart y Monoprice.
+   * **China (+19% IVA DIAN en `costing.py`):** AliExpress Choice / Top Brand (accesorios, herramientas, gadgets, marcas chinas oficiales) y Temu (únicamente accesorios/hogar/multi-sector no crítico; excluido para RAM/SSD/CPU).
+2. Para cada producto priorizado de la Watchlist (orientado por las tendencias de Fase 2 y tu conocimiento técnico), buscar el equivalente y emparejarlo por **número de parte, modelo y capacidad**, aprobado por Julián en `product_matches`.
+3. Calcular para cada pareja el margen neto sin Ads y la TRM de quiebre usando los precios vigentes en `reference_prices` y el régimen DIAN exacto según país de origen.
+4. Generar la **Ficha de Oportunidad** (en `opportunities` y `reports/`): producto, link de compra, proveedor y origen (`US`/`CN`), precio origen, costo puesto, precio de referencia en Meli, tarifa Meli aplicable, margen neto, TRM de quiebre, señal de demanda (`sold_badge_min` / `organic_score`) y nivel de confianza.
 
 * **Listo cuando:** El sistema produce una lista de al menos 10 fichas para tu canasta vigilada y tú las revisas y apruebas o descartas.
 
@@ -195,6 +199,8 @@ Donde:
 * **Condición de producto:** Solo producto nuevo (cero reacondicionados ni usados).
 * **Nicho inicial y expansión:** Sector de Computación y PC (`MCO1648`: piloto inicial con Memorias RAM `MCO1694`, SSDs, procesadores, monitores y periféricos) + radar multi-sector activo en tendencias/tarifas (`MCO` general, `MCO1000` Electrónica/Audio, `MCO1144` Videojuegos, `MCO1246` Belleza, `MCO175794` Herramientas) para detectar "gangazos" de alta rotación fuera de tecnología.
 * **Estrategia comercial orgánico-primero:** Cero gasto en publicidad (`ads = 0`) por defecto; prioridad a productos con demanda comprobada (`sold_badge_min`, tendencias persistentes) y ventaja competitiva vía entrega local/Full frente a vendedores sin Full o `Compra Internacional`.
-* **Proveedores iniciales:** Amazon US y eBay Oficial.
+* **Proveedores iniciales (Fase 4, condición `NEW`):**
+  * **EE. UU. (0% IVA/arancel $\le \$200$ USD TLC):** Amazon US, eBay US Oficial (incluyendo tienda oficial de Newegg), B&H Photo, Woot!, Walmart y Monoprice + radar RSS multi-tienda (`Slickdeals` / `r/buildapcsales`).
+  * **China (+19% IVA DIAN $\le \$200$ USD):** AliExpress Choice / Top Brand y Temu (restringido a accesorios no críticos y gangazos multi-sector; bloqueado en RAM/SSD/CPU por riesgo de falsificaciones).
 * **Canales:** Mercado Libre como canal central; Facebook Marketplace como tarea manual de apoyo publicitario.
 * **Parámetros:** Margen mínimo y valores de respaldo centralizados en `config.yaml`; tarifas reales de Mercado Libre consultadas por escenario vía API en Fase 3.

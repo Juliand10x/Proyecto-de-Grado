@@ -226,11 +226,16 @@ Este documento es el **diario de ingeniería vivo** del proyecto. Registra crono
    * **RAM Puskill 32GB Venta 2 (`$175.99 USD` $\rightarrow$ venta `$851.314 COP`):** utilidad real `$121.084,98` (`14.22%`) | modelo `$121.085,31` (**error `$0.33 COP`**).
 3. **Notebook ejecutado y pruebas:** [notebooks/02_calibracion_ventas_reales.ipynb](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/notebooks/02_calibracion_ventas_reales.ipynb) ejecutado completo con gráficos de sensibilidad a la TRM, y **38 pruebas unitarias pasando (100%)** en `pytest` (incluyendo [tests/test_costing.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/tests/test_costing.py)).
 
+4. **Limpieza pre-Fase 4 aplicada (`2026-12-19`):**
+   * Se excluyó de `orders` la venta del intercomunicador de moto (`2000020102154810`), ya que correspondió a una compra errónea con reembolso parcial del proveedor que distorsionaría la calibración histórica (`ignored_order_ids` en `config.yaml`).
+   * Se migró el esquema en `src/database.py` (`product_matches` con `reference_product_key` hacia `reference_prices` y `source_products` con `origin_country` y `condition = 'new'`).
+   * Se amplió el catálogo de proveedores de Fase 4 en `config.yaml` y `ROADMAP.md` incluyendo **AliExpress Choice**, **Temu** (solo accesorios/multi-sector no crítico), **B&H Photo**, **Woot!**, **Walmart**, **Monoprice** y radar RSS, además de Amazon y eBay.
+
 ---
 
 ## 📊 Resumen Estadístico al Día de Hoy
 
-* **Fases del Roadmap:** Fase 0 (100%), Fase 1 (100%), Fase 2 (100%), Fase 3 (**100% — Calculadora financiera calibrada con error `$0.00–$0.40 COP`**), Fase 4 (Lista para iniciar).
-* **Pruebas Automatizadas:** **38 pruebas unitarias** creadas, **38 pasando (100%)**.
-* **Tablas en Base de Datos (`data/meli.db`):** 11 tablas relacionales e históricas (incluyendo `orders` con las 4 ventas de `ELRAYOTECH`, 3 calibradas con costo USD y TRM exacta del `2026-10-07`).
+* **Fases del Roadmap:** Fase 0 (100%), Fase 1 (100%), Fase 2 (100%), Fase 3 (**100% — Calculadora financiera calibrada con error `$0.00–$0.40 COP`**), Fase 4 (Preparada y con esquema migrado).
+* **Pruebas Automatizadas:** **40 pruebas unitarias** creadas, **40 pasando (100%)**.
+* **Tablas en Base de Datos (`data/meli.db`):** 11 tablas relacionales e históricas (`orders` depurada con las **3** ventas legítimas de hardware PC calibradas al `2026-10-07`).
 * **Commits en Git:** Sincronizado en la rama `main` de GitHub.

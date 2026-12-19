@@ -142,3 +142,63 @@ def test_phase2_append_only_tables(temp_db: Path):
 
     assert ref_count == 2
     assert trend_row["keyword"] == "pasta termica"
+
+
+def test_hybrid_product_matches_and_legacy_migration(tmp_path: Path):
+    """Verifica product_matches con reference_product_key y migración desde esquema legado."""
+    legacy_db = tmp_path / "legacy.db"
+    conn = get_db_connection(legacy_db)
+    conn.executescript(
+        """
+        CREATE TABLE ml_listings (
+            id TEXT PRIMARY KEY,
+            title TEXT NOT NULL,
+            category_id TEXT,
+            price REAL NOT NULL,
+            captured_at TEXT NOT NULL
+        );
+        CREATE TABLE source_products (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            source TEXT NOT NULL,
+            source_id TEXT NOT NULL,
+            title TEXT NOT NULL,
+            current_price_usd REAL,
+            UNIQUE(source, source_id)
+        );
+        CREATE TABLE product_matches (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            ml_item_id TEXT NOT NULL,
+            source_product_id INTEGER NOT NULL,
+            curated_by TEXT DEFAULT 'julian',
+            curation_status TEXT DEFAULT 'approved',
+            notes TEXT,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY(ml_item_id) REFERENCES ml_listings(id),
+            FOREIGN KEY(source_product_id) REFERENCES source_products(id),
+            UNIQUE(ml_item_id, source_product_id)
+        );
+        """
+    )
+    conn.close()
+
+    init_db(legacy_db)
+    conn = get_db_connection(legacy_db)
+    conn.execute(
+        """
+        INSERT INTO source_products (source, source_id, title, origin_country, condition, current_price_usd)
+        VALUES ('aliexpress_choice', 'ALI-123', 'Gadget Nuevo', 'CN', 'new', 12.50);
+        """
+    )
+    sp_id = conn.execute("SELECT id FROM source_products WHERE source_id = 'ALI-123'").fetchone()["id"]
+    conn.execute(
+        """
+        INSERT INTO product_matches (reference_product_key, source_product_id, curation_status, created_at)
+        VALUES ('gadget-nuevo-ali', ?, 'approved', '2026-12-19T19:30:00Z');
+        """,
+        (sp_id,),
+    )
+    conn.commit()
+    row = conn.execute("SELECT * FROM product_matches WHERE reference_product_key = 'gadget-nuevo-ali'").fetchone()
+    conn.close()
+    assert row["ml_item_id"] is None
+    assert row["source_product_id"] == sp_id
