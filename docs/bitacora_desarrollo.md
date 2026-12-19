@@ -208,9 +208,29 @@ Este documento es el **diario de ingeniería vivo** del proyecto. Registra crono
 
 ---
 
+## 🗓️ Hito 6: Construcción y Calibración del Motor Financiero (Cierre de Fase 3)
+* **Fecha:** 14–19 de Diciembre, 2026 (`COT / UTC-5`; respaldo crudo en `2026-12-15T04:01Z–04:12Z UTC`)
+* **Fase del Roadmap:** Fase 3 (**Completada y calibrada**)
+* **Objetivo:** Construir el motor de *Landed Cost* (DIAN multi-origen), comisiones y envíos dinámicos de Mercado Libre y TRM de quiebre analítica, y calibrarlo contra las ventas reales de `ELRAYOTECH`.
+
+### 🔍 Hallazgos Empíricos de la Calibración Real:
+1. **Tarifas por escalón (`$30k–$150k COP`) y categoría:** `fixed_fee` resultó `$0` en todas las categorías foco probadas; la comisión Clásica varía por sector (`12.5%` en Monitores `MCO1656`, `14.0%` en Herramientas `MCO175794`, `15.0%` en `MCO90069`, `15.5%` en Computación/RAM `MCO1648`/`MCO1694`, `16.5%` en Belleza `MCO1246`).
+2. **Costo exacto de Mercado Envíos (`/users/{id}/shipping_options/free`):** Reprodujo al peso exacto lo cobrado por Mercado Libre en las órdenes reales (`$8.200 COP` en RAM de `575 g`, `$8.500 COP` en Intercomunicador de `1.192 g` y `$15.200 COP` en Monitor 27" de `6.120 g`), por debajo del supuesto inicial de `$18.000 COP`.
+3. **Retenciones automáticas ocultas (`/collections/{id}`):** Al comparar `total_amount - sale_fee - envio` contra `net_received_amount`, se detectaron retenciones reales de **`1.50%` ReteFuente** en pagos con `account_money` y **`1.914%`** (`1.50%` ReteFuente + `0.414%` ReteICA) en pago con tarjeta (`Diners`). Se parametrizó `withholding_tax_rate: 0.01914` en `config.yaml`.
+
+### 🟢 Pasos Exitosos:
+1. **Calculadora Financiera ([src/costing.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/costing.py)):** Implementa los 3 regímenes DIAN (`US_UNDER_200`, `NON_US_UNDER_200`, `OVER_200`), consulta/caché de `/sites/MCO/listing_prices` y `/users/{id}/shipping_options/free`, comparativa Clásica vs Premium (`ads = 0.0` orgánico por defecto), TRM de quiebre analítica y sincronización de órdenes.
+2. **Calibración contra 3 Ventas Reales de Hardware (`2026-10-07`, TRM oficial `$3.216,01 COP`):**
+   * **Monitor AOC 27" (`$175.63 USD` $\rightarrow$ venta `$950.000 COP`):** utilidad real `$221.742,61` (`23.34%`) | modelo calibrado `$221.742,61` (**error `$0.00 COP`**) | margen conservador futuro `20.03%` | `TRM* = $3.217,36`.
+   * **RAM Puskill 32GB Venta 1 (`$175.99 USD` $\rightarrow$ venta `$791.920 COP`):** utilidad real `$71.808,48` (`9.07%`) | modelo `$71.808,88` (**error `$0.40 COP`**).
+   * **RAM Puskill 32GB Venta 2 (`$175.99 USD` $\rightarrow$ venta `$851.314 COP`):** utilidad real `$121.084,98` (`14.22%`) | modelo `$121.085,31` (**error `$0.33 COP`**).
+3. **Notebook ejecutado y pruebas:** [notebooks/02_calibracion_ventas_reales.ipynb](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/notebooks/02_calibracion_ventas_reales.ipynb) ejecutado completo con gráficos de sensibilidad a la TRM, y **38 pruebas unitarias pasando (100%)** en `pytest` (incluyendo [tests/test_costing.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/tests/test_costing.py)).
+
+---
+
 ## 📊 Resumen Estadístico al Día de Hoy
 
-* **Fases del Roadmap:** Fase 0 (100%), Fase 1 (100%), Fase 2 (**100% — 10 días UTC consecutivos, 14 referencias piloto con señales orgánicas, radar multi-sector activo**), Fase 3 (En revisión previa a su ejecución).
-* **Pruebas Automatizadas:** **32 pruebas unitarias** creadas, **32 pasando (100%)**.
-* **Tablas en Base de Datos (`data/meli.db`):** 11 tablas relacionales e históricas (`8.405` registros de TRM, `1.200` tendencias acumuladas en 6 ámbitos, `53` snapshots de categorías, `150` cotizaciones de tarifas, `20` snapshots propios y `14` referencias piloto).
+* **Fases del Roadmap:** Fase 0 (100%), Fase 1 (100%), Fase 2 (100%), Fase 3 (**100% — Calculadora financiera calibrada con error `$0.00–$0.40 COP`**), Fase 4 (Lista para iniciar).
+* **Pruebas Automatizadas:** **38 pruebas unitarias** creadas, **38 pasando (100%)**.
+* **Tablas en Base de Datos (`data/meli.db`):** 11 tablas relacionales e históricas (incluyendo `orders` con las 4 ventas de `ELRAYOTECH`, 3 calibradas con costo USD y TRM exacta del `2026-10-07`).
 * **Commits en Git:** Sincronizado en la rama `main` de GitHub.

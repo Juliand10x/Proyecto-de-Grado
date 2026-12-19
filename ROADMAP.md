@@ -2,7 +2,7 @@
 **Proyecto de Grado / Emprendimiento Tecnológico en Ciencia de Datos**  
 **Autor:** Julián Duarte  
 **Institución:** Universidad Externado de Colombia  
-**Versión:** 4.2 (Cierre de Fase 2 y Revisión Pre-Ejecución de Fase 3)
+**Versión:** 4.3 (Cierre de Fase 3: Calculadora Financiera Calibrada con Ventas Reales)
 
 ---
 
@@ -84,7 +84,7 @@ Como quedó demostrado empíricamente en la Fase 1, la API oficial de Mercado Li
 
 ---
 
-## 🔹 Fase 3: Calculadora de costo puesto en Colombia y TRM de quiebre *(En revisión pre-ejecución tras hallazgos Fases 1–2)*
+## 🔹 Fase 3: Calculadora de costo puesto en Colombia y TRM de quiebre *(Completada — Calibrada con ventas reales)*
 
 * **Objetivo:** Que el sistema calcule con precisión cuánto cuesta realmente un producto puesto en destino y cuánto margen neto deja **bajo operación orgánica (`ads = 0` por defecto)**, consultando la tarifa real de Mercado Libre por sector/precio y aplicando el régimen DIAN exacto según origen y tope USD.
 * **Por qué aquí:** Es el corazón financiero del proyecto. El punto de quiebre del dólar no se puede calcular sin esta calculadora; va antes que cualquier señal cambiaria o búsqueda automática de proveedores.
@@ -103,35 +103,36 @@ Como quedó demostrado empíricamente en la Fase 1, la API oficial de Mercado Li
 * **Costo puesto en USD ($K$):**
   $$K = \text{Precio\_USD} + \text{Tax\_Origen\_USD} + \text{Flete\_Intl\_USD} + \text{Impuestos\_Import\_USD}(K_{\text{CIF}}, \text{origen})$$
 * **Utilidad neta (orgánica por defecto, con $c_{\text{ads}} = 0$):**
-  $$U = P \cdot (1 - c_{\text{meli}} - c_{\text{ads}} - r_{\text{prov}}) - F_{\text{fijo+envío}} - O_{\text{empaque+local}} - K \cdot \text{TRM}_{\text{ef}}$$
+  $$U = P \cdot (1 - c_{\text{meli}} - r_{\text{ret}} - c_{\text{ads}} - r_{\text{prov}}) - F_{\text{fijo+envío}} - O_{\text{empaque+local}} - K \cdot \text{TRM}_{\text{ef}}$$
 * **Margen neto:**
   $$M = \frac{U}{P}$$
 * **TRM Efectiva de Quiebre** (dólar efectivo máximo para cumplir el margen mínimo $m_{\min}$):
-  $$\text{TRM}_{\text{ef}}^* = \frac{P \cdot (1 - c_{\text{meli}} - c_{\text{ads}} - r_{\text{prov}} - m_{\min}) - F_{\text{fijo+envío}} - O_{\text{empaque+local}}}{K}$$
+  $$\text{TRM}_{\text{ef}}^* = \frac{P \cdot (1 - c_{\text{meli}} - r_{\text{ret}} - c_{\text{ads}} - r_{\text{prov}} - m_{\min}) - F_{\text{fijo+envío}} - O_{\text{empaque+local}}}{K}$$
 * **TRM Oficial de Quiebre:**
   $$\text{TRM}^* = \frac{\text{TRM}_{\text{ef}}^*}{1 + \text{sobrecosto}}$$
 
 Donde:
 * $P$ = Precio objetivo de venta en Mercado Libre (COP).
 * $c_{\text{meli}}$ = Comisión porcentual exacta según `(category_id, P, listing_type_id)` vía `/sites/MCO/listing_prices` + caché en `listing_fee_quotes`.
+* $r_{\text{ret}}$ = Retenciones automáticas retenidas por Mercado Pago (`withholding_tax_rate = 0.01914` conservador: `1.50%` ReteFuente + `0.414%` ReteICA en pagos con tarjeta, `1.50%` en `account_money`).
 * $c_{\text{ads}}$ = Tasa de pauta publicitaria (`0.0` por defecto bajo estrategia orgánica; parametrizable en simulaciones).
 * $r_{\text{prov}}$ = Provisión por riesgo/devoluciones/garantía (`3%` en `config.yaml`).
-* $F_{\text{fijo+envío}}$ = Cargo fijo de Meli en tickets bajos + costo de envío asumido por el vendedor (`free_shipping_min_cop`).
-* $O_{\text{empaque+local}}$ = Empaque, transporte local de entrega y retenciones si aplican.
+* $F_{\text{fijo+envío}}$ = Cargo fijo de Meli en tickets bajos (`$0` verificado entre `$30k–$150k` en categorías foco) + costo de envío asumido por el vendedor (`/users/{id}/shipping_options/free`).
+* $O_{\text{empaque+local}}$ = Empaque y transporte/casillero local en Colombia.
 * $\text{TRM}_{\text{ef}}$ = TRM oficial $\times (1 + \text{sobrecosto tarjeta/medio de pago})$.
 
-### Qué se construye:
-- `src/costing.py`: Cálculo de Landed Cost multi-origen (EE. UU. vs China / `<= $200` vs `> $200`), consulta/caché de tarifa dinámica (`/sites/MCO/listing_prices`), simulador Clásica vs Premium, margen neto y TRM de quiebre.
-- `tests/test_costing.py`: Pruebas automáticas (`pytest`) cubriendo los 3 regímenes aduaneros, múltiples sectores (Computación, Herramientas, Belleza), tickets bajos con `fixed_fee`, Clásica vs Premium y casos límite.
-- `notebooks/02_calibracion_ventas_reales.ipynb`.
+### Qué se construyó:
+- [x] `src/costing.py`: Cálculo de Landed Cost multi-origen (EE. UU. vs China / `<= $200` vs `> $200`), consulta/caché de tarifa dinámica (`/sites/MCO/listing_prices`) y envíos (`/users/{id}/shipping_options/free`), retenciones reales, simulador Clásica vs Premium, margen neto, TRM de quiebre y `sync_meli_orders_to_db`.
+- [x] `tests/test_costing.py`: `6` pruebas automáticas (`pytest`, total `38 passed`) cubriendo los 3 regímenes DIAN, prioridad API/SQLite/config, envíos, comparativa Clásica vs Premium e invariante exacto de TRM de quiebre.
+- [x] `notebooks/02_calibracion_ventas_reales.ipynb`: Ejecutado y validado con las 3 ventas reales de hardware PC (`Monitor AOC 27"` y 2x `RAM Puskill 32GB`).
 
-### Cómo se hace:
-1. Verificar umbrales reales de envío gratis y `fixed_fee` en `/sites/MCO/listing_prices` (precios `< $60k`, `$60k–$90k`, `> $90k`) y actualizar `config.yaml` con precisión.
-2. Cargar en la tabla `orders` las **ventas reales históricas de Julián** (apoyados en `/orders/search?seller={my_id}` para Mercado Libre y comprobantes reales de Amazon/casillero/banco + ventas de referencia previas).
-3. Correr la calculadora sobre esas ventas reales comparando margen proyectado vs margen real (incluyendo libra real de casillero y TRM cobrada por el banco).
-4. Calibrar `config.yaml` (`card_fx_spread`, `courier_rate_per_lb_cop`, envío Meli, provisiones) hasta que la diferencia contra las ventas reales sea mínima y explicable.
+### Cómo se hizo:
+1. [x] Se verificaron escalones de `/sites/MCO/listing_prices` (`$30k–$150k`) confirmando `fixed_fee = $0` y diferencias reales por sector (`MCO1656` 12.5%, `MCO175794` 14%, `MCO90069` 15%, `MCO1694`/`MCO1648` 15.5%, `MCO1246` 16.5%), además del costo exacto de envío en `/users/{id}/shipping_options/free`.
+2. [x] Se importaron las 4 órdenes pagadas de `ELRAYOTECH` a `orders` (`sync_meli_orders_to_db`) y se cargaron los costos reales de compra en Amazon Global Direct (`2026-10-07`, TRM oficial `$3.216,01`, Monitor `$175.63 USD`, RAM `$175.99 USD`, `$0` envío/arancel bajo TLC $\le \$200$).
+3. [x] Se descubrieron las retenciones reales en `/collections/{id}` (`1.50%` ReteFuente y `0.414%` ReteICA en tarjeta) y se incorporaron en `config.yaml` (`withholding_tax_rate: 0.01914`) y `src/costing.py`.
+4. [x] Al comparar el modelo contra las 3 ventas reales de hardware en `notebooks/02_calibracion_ventas_reales.ipynb`, la diferencia fue de **`$0.00` a `$0.40 COP`**.
 
-* **Listo cuando:** La calculadora consulta y guarda la tarifa aplicable por escenario multi-sector, distingue correctamente EE. UU. vs China (`<= $200` / `> $200` USD) y reproduce el margen real de las ventas históricas de Julián con una diferencia pequeña y explicable.
+* **Listo cuando:** La calculadora consulta y guarda la tarifa aplicable por escenario multi-sector, distingue correctamente EE. UU. vs China (`<= $200` / `> $200` USD) y reproduce el margen real de las ventas históricas de Julián con una diferencia pequeña y explicable. *(Cumplido: error `$0.00–$0.40 COP` sobre las 3 ventas reales de hardware).*
 
 ---
 

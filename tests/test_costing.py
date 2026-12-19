@@ -136,6 +136,7 @@ def test_profitability_and_break_even_trm_mathematical_invariant(tmp_path: Path)
         courier_cop=18000.0,
         packaging_cop=3000.0,
         ad_spend_rate=0.0,              # Orgánico sin Ads
+        withholding_tax_rate=0.015,     # 1.5% ReteFuente verificada
         provision_risk_rate=0.03,
         card_fx_spread=0.02,
         min_net_margin=0.20,
@@ -143,14 +144,15 @@ def test_profitability_and_break_even_trm_mathematical_invariant(tmp_path: Path)
     )
 
     # Verificación manual:
-    # Ingresos tras tasa variable (15.5% + 0% + 3% = 18.5%): 700000 * 0.815 = 570,500
+    # Ingresos tras tasa variable (15.5% + 1.5% + 0% + 3% = 20.0%): 700000 * 0.80 = 560,000
     # F + O = 8200 + (18000 + 3000) = 29,200
     # USD*TRM_ef = 100 * 3500 * 1.02 = 357,000
-    # Utilidad = 570,500 - 29,200 - 357,000 = 184,300 (margen 26.3286%)
-    assert res["net_profit_cop"] == pytest.approx(184300.0, abs=1.0)
-    assert res["net_margin"] == pytest.approx(184300.0 / 700000.0, abs=1e-5)
+    # Utilidad = 560,000 - 29,200 - 357,000 = 173,800 (margen 24.8286%)
+    assert res["net_profit_cop"] == pytest.approx(173800.0, abs=1.0)
+    assert res["net_margin"] == pytest.approx(173800.0 / 700000.0, abs=1e-5)
     assert res["is_viable"] is True
     assert res["ads_cost_cop"] == 0.0
+    assert res["withholding_tax_cop"] == pytest.approx(10500.0, abs=1.0)
 
     # Invariante exacto: si la TRM sube hasta break_even_official_trm, net_margin == 0.20
     at_breakeven = calculate_profitability(
@@ -165,6 +167,7 @@ def test_profitability_and_break_even_trm_mathematical_invariant(tmp_path: Path)
         courier_cop=18000.0,
         packaging_cop=3000.0,
         ad_spend_rate=0.0,
+        withholding_tax_rate=0.015,
         provision_risk_rate=0.03,
         card_fx_spread=0.02,
         min_net_margin=0.20,

@@ -55,7 +55,8 @@ Consultar [ROADMAP.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Li
 │   ├── api_meli_guia_tecnica.md   # Arquitectura OAuth 2.0 y directrices OpenPlatform
 │   └── proveedores_investigacion.md # Comparativa de proveedores, APIs y reglas DIAN
 ├── notebooks/           # Notebooks Jupyter para experimentación y auditoría
-│   └── 01_exploracion_api_meli.ipynb
+│   ├── 01_exploracion_api_meli.ipynb
+│   └── 02_calibracion_ventas_reales.ipynb
 ├── reports/             # Fichas de oportunidad y reportes ejecutivos
 ├── scripts/             # Automatización local (Task Scheduler)
 │   └── register_daily_task.ps1

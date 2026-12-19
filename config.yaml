@@ -8,8 +8,9 @@ app:
 
 finance:
   min_net_margin: 0.20           # 20% margen neto mínimo deseado
-  card_fx_spread: 0.02           # 2% sobrecosto bancario sobre la TRM oficial (a calibrar con órdenes reales)
-  provision_risk_rate: 0.03      # 3% provisión de garantía/devoluciones sobre precio de venta
+  card_fx_spread: 0.02           # 2% sobrecosto bancario sobre la TRM oficial (a calibrar con extracto tarjeta)
+  withholding_tax_rate: 0.01914  # Retenciones Meli Colombia conservadoras: 1.50% ReteFuente + 0.414% ReteICA tarjeta (1.50% en account_money)
+  provision_risk_rate: 0.03      # 3% provisión contable de garantía/devoluciones sobre precio de venta
   ad_spend_rate: 0.0             # 0% pauta por defecto (estrategia orgánica sin Ads)
 
 mercadolibre:

@@ -328,6 +328,7 @@ def calculate_profitability(
     packaging_cop: Optional[float] = None,
     other_local_cop: float = 0.0,
     ad_spend_rate: Optional[float] = None,
+    withholding_tax_rate: Optional[float] = None,
     provision_risk_rate: Optional[float] = None,
     card_fx_spread: Optional[float] = None,
     min_net_margin: Optional[float] = None,
@@ -340,8 +341,8 @@ def calculate_profitability(
     Calcula Landed Cost, utilidad neta, margen neto y TRM oficial de quiebre.
 
     Fórmula:
-      U = P*(1 - c_meli - c_ads - r_prov) - (fixed_fee + ship_meli) - (courier_cop + pack + other) - K*TRM_ef
-      TRM_ef* = [ P*(1 - c_meli - c_ads - r_prov - m_min) - F - O ] / K
+      U = P*(1 - c_meli - r_ret - c_ads - r_prov) - (fixed_fee + ship_meli) - (courier_cop + pack + other) - K*TRM_ef
+      TRM_ef* = [ P*(1 - c_meli - r_ret - c_ads - r_prov - m_min) - F - O ] / K
       TRM* = TRM_ef* / (1 + spread)
     """
     if target_price_cop <= 0:
@@ -355,6 +356,11 @@ def calculate_profitability(
 
     spread = float(fin_cfg.get("card_fx_spread", 0.02)) if card_fx_spread is None else float(card_fx_spread)
     m_min = float(fin_cfg.get("min_net_margin", 0.20)) if min_net_margin is None else float(min_net_margin)
+    r_ret = (
+        float(fin_cfg.get("withholding_tax_rate", 0.01914))
+        if withholding_tax_rate is None
+        else float(withholding_tax_rate)
+    )
     r_prov = float(fin_cfg.get("provision_risk_rate", 0.03)) if provision_risk_rate is None else float(provision_risk_rate)
     c_ads = float(fin_cfg.get("ad_spend_rate", 0.0)) if ad_spend_rate is None else float(ad_spend_rate)
 
@@ -398,8 +404,9 @@ def calculate_profitability(
     f_total_cop = fixed_fee_cop + ship_cop
     o_total_cop = local_courier_cop + pack_cop + float(other_local_cop)
 
-    variable_rate = c_meli + c_ads + r_prov
+    variable_rate = c_meli + r_ret + c_ads + r_prov
     meli_commission_cop = target_price_cop * c_meli
+    withholding_tax_cop = target_price_cop * r_ret
     ads_cost_cop = target_price_cop * c_ads
     provision_cop = target_price_cop * r_prov
 
@@ -438,6 +445,8 @@ def calculate_profitability(
         "other_local_cop": round(other_local_cop, 2),
         "ad_spend_rate": c_ads,
         "ads_cost_cop": round(ads_cost_cop, 2),
+        "withholding_tax_rate": r_ret,
+        "withholding_tax_cop": round(withholding_tax_cop, 2),
         "provision_risk_rate": r_prov,
         "provision_cop": round(provision_cop, 2),
         "total_landed_cost_cop": round(total_landed_cost_cop, 2),
