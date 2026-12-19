@@ -1,0 +1,15 @@
+source,source_id,title,brand,model,part_number,origin_country,condition,category_hint,current_price_usd,shipping_usd,weight_lb,url
+amazon_us,B0BYN8K1M2,Crucial P3 Plus 1TB PCIe Gen4 3D NAND NVMe M.2 SSD,Crucial,P3 Plus 1TB,CT1000P3PSSD8,US,new,MCO430796,140.00,0.0,0.0,https://www.amazon.com/dp/B0B25LZGGW
+amazon_us,B092ZCVHS8,Kingston FURY Beast 16GB 3200MT/s DDR4 CL16 Desktop Memory,Kingston,Fury Beast 16GB,KF432C16BB1/16WP,US,new,MCO1694,45.00,0.0,0.0,https://www.amazon.com/s?k=KF432C16BB1%2F16WP
+amazon_us,B0DN9Y6X3P,WD Green SN3000 1TB NVMe M.2 PCIe 4.0 Internal SSD,Western Digital,SN3000 1TB,WDS100T4G0E-00CPS0,US,new,MCO430796,130.00,0.0,0.0,https://www.amazon.com/s?k=WDS100T4G0E-00CPS0
+walmart,WM-AOC-Q27G41ZE,AOC Gaming Q27G41ZE 27 QHD 240Hz IPS Monitor,AOC,Q27G41ZE,Q27G41ZE,US,new,MCO1656,135.99,0.0,13.5,https://www.walmart.com/search?q=Q27G41ZE
+walmart,WM-ARZOPA-S1,Arzopa S1 Table 15.6 Portable 1080p USB-C Monitor,Arzopa,S1 Table,S1 TABLE,US,new,MCO1648,68.00,0.0,2.5,https://www.walmart.com/search?q=Arzopa+S1+Table
+bhphoto,BH-SNV3S-1TB,Kingston NV3 1TB M.2 2280 NVMe PCIe 4.0 Internal SSD,Kingston,NV3 1TB,SNV3S/1000G,US,new,MCO430796,85.00,0.0,0.3,https://www.bhphotovideo.com/c/search?q=SNV3S%2F1000G
+bhphoto,BH-MZ-V9P1T0B,Samsung 990 PRO 1TB PCIe 4.0 M.2 NVMe SSD,Samsung,990 PRO 1TB,MZ-V9P1T0B,US,new,MCO430796,220.00,0.0,0.3,https://www.bhphotovideo.com/c/search?q=MZ-V9P1T0B
+ebay_us,EBAY-CT16G4S266M,Crucial 16GB DDR4 2666MHz SODIMM Laptop Memory New,Crucial,16GB DDR4 SODIMM,CT16G4S266M,US,new,MCO1694,72.00,0.0,0.2,https://www.ebay.com/sch/i.html?_nkw=CT16G4S266M&LH_ItemCondition=1000
+ebay_us,EBAY-TX3000E,TP-Link Archer TX3000E Wi-Fi 6 AX3000 PCIe Adapter New,TP-Link,Archer TX3000E,ARCHER TX3000E,US,new,MCO1700,35.00,0.0,1.0,https://www.ebay.com/sch/i.html?_nkw=ARCHER+TX3000E&LH_ItemCondition=1000
+ebay_us,EBAY-R5-5600X,AMD Ryzen 5 5600X 6-Core Desktop Processor New Boxed,AMD,Ryzen 5 5600X,100-100000065BOX,US,new,MCO1693,230.00,0.0,1.0,https://www.ebay.com/sch/i.html?_nkw=100-100000065BOX&LH_ItemCondition=1000
+newegg,NE-CMK16GX4-2666,Corsair Vengeance LPX 16GB (2x8GB) DDR4 2666MHz,Corsair,Vengeance LPX 16GB,CMK16GX4M2Z2666C16,US,new,MCO1694,109.00,0.0,0.4,https://www.newegg.com/p/pl?d=CMK16GX4M2Z2666C16
+newegg,NE-CT2K8G56C46S5,Crucial 16GB (2x8GB) DDR5 5600MHz SODIMM Kit,Crucial,16GB DDR5 5600,CT2K8G56C46S5,US,new,MCO1694,229.00,0.0,0.3,https://www.newegg.com/p/pl?d=CT2K8G56C46S5
+aliexpress_choice,ALI-GAMESTICK-M15,M15 Pro 4K Retro Game Stick Console 2 Wireless Controllers,Generic,M15 Pro 64GB,M15-4K-64GB,CN,new,MCO1144,20.00,0.0,0.9,https://www.aliexpress.com/w/wholesale-M15-Game-Stick.html
+temu,TEMU-VGR-V332,VGR V-332 Professional Electric Foil Shaver Trimmer New,VGR,V-332,VGR-V332,CN,new,MCO1246,10.00,0.0,0.6,https://www.temu.com/search_result.html?search_key=VGR+V332

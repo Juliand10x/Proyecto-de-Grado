@@ -233,9 +233,26 @@ Este documento es el **diario de ingeniería vivo** del proyecto. Registra crono
 
 ---
 
+## 🗓️ Hito 7: Conectores Multi-Proveedor y Primeras 14 Fichas de Oportunidad (Fase 4)
+* **Fecha:** 19 de Diciembre, 2026 (`14:37–14:43 COT / UTC-5`; respaldo crudo `2026-12-19T19:37Z–19:42Z UTC`)
+* **Fase del Roadmap:** Fase 4 (**Construida — pendiente revisión/aprobación de fichas por Julián**)
+* **Objetivo:** Implementar el lado de oferta internacional multi-proveedor (`Amazon US`, `eBay Browse API`, `B&H Photo`, `Walmart`, `Newegg`, `AliExpress Choice`, `Temu` no-crítico y radar RSS en vivo) y cruzarlo con `reference_prices` + `costing.py`.
+
+### 🟢 Pasos Exitosos:
+1. **Arquitectura de Proveedores ([src/sources/](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/sources/__init__.py)):**
+   * [ebay.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/sources/ebay.py): Cliente OAuth 2.0 `Client Credentials` para **eBay Browse API** (`conditionIds:{1000}` únicamente nuevo).
+   * [amazon_watchlist.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/sources/amazon_watchlist.py): Importador curado de [data/watchlist.csv](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/data/watchlist.csv) y [data/matches.csv](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/data/matches.csv) con validación `new` y bloqueo de Temu en RAM/SSD/CPU.
+   * [deals_feed.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/sources/deals_feed.py): Radar gratuito vía RSS (`Slickdeals` + `DealNews`), capturando **48 ofertas nuevas $\le \$200$ USD** en vivo (incluyendo `Xbox Wireless Controller $42`, `TALIX 140W Power Bank $35`, `DeWalt $19.95`, `LEGO`).
+2. **Motor de Oportunidades ([src/opportunities.py](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/src/opportunities.py)) y Primer Reporte ([reports/oportunidades_actuales.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Libre/reports/oportunidades_actuales.md)):**
+   * Se incorporaron 2 referencias multi-sector nuevas (`console-gamestick-m15-4k` en `MCO1144` con comisión verificada del `18.0%`, y `shaver-vgr-v332` en `MCO1246` con `16.5%`), completando **16 referencias locales** y **14 Fichas de Oportunidad** evaluadas a la TRM oficial de `$3.445,69 COP`.
+   * Destacado viable con alta demanda: **SSD Crucial P3 Plus 1TB** (`$140 USD` Amazon US $\rightarrow$ `$1.329.900 COP` Meli, `+1000` vendidos, **`41.7%` margen neto sin Ads**, `TRM* = $5.469`). El filtro bloqueó automáticamente ítems `> $200 USD` penalizados por `10% arancel + 19% IVA` (`Samsung 990 Pro`, `Ryzen 5 5600X`) y paquetes de bajo ticket desde China afectados por `19% IVA` + casillero individual.
+3. **Pruebas:** Suite ampliada a **46 pruebas unitarias pasando (100%)** en `pytest`.
+
+---
+
 ## 📊 Resumen Estadístico al Día de Hoy
 
-* **Fases del Roadmap:** Fase 0 (100%), Fase 1 (100%), Fase 2 (100%), Fase 3 (**100% — Calculadora financiera calibrada con error `$0.00–$0.40 COP`**), Fase 4 (Preparada y con esquema migrado).
-* **Pruebas Automatizadas:** **40 pruebas unitarias** creadas, **40 pasando (100%)**.
-* **Tablas en Base de Datos (`data/meli.db`):** 11 tablas relacionales e históricas (`orders` depurada con las **3** ventas legítimas de hardware PC calibradas al `2026-10-07`).
+* **Fases del Roadmap:** Fase 0 (100%), Fase 1 (100%), Fase 2 (100%), Fase 3 (100%), Fase 4 (**Construida: 14 fichas + 48 ofertas RSS en vivo; pendiente revisión humana de Julián**).
+* **Pruebas Automatizadas:** **46 pruebas unitarias** creadas, **46 pasando (100%)**.
+* **Tablas en Base de Datos (`data/meli.db`):** 11 tablas relacionales e históricas (`16` referencias locales, `14` productos proveedor en `source_products`, `14` matches aprobados, `14` oportunidades pendientes de aprobación, `3` órdenes calibradas).
 * **Commits en Git:** Sincronizado en la rama `main` de GitHub.

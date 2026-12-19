@@ -2,7 +2,7 @@
 **Proyecto de Grado / Emprendimiento Tecnológico en Ciencia de Datos**  
 **Autor:** Julián Duarte  
 **Institución:** Universidad Externado de Colombia  
-**Versión:** 4.3 (Cierre de Fase 3: Calculadora Financiera Calibrada con Ventas Reales)
+**Versión:** 4.4 (Fase 4 Construida: Conectores Multi-Proveedor y 14 Fichas Generadas)
 
 ---
 
@@ -136,29 +136,26 @@ Donde:
 
 ---
 
-## 🔹 Fase 4: Lado de costos, emparejamiento y primera Ficha de Oportunidad
+## 🔹 Fase 4: Lado de costos, emparejamiento y primera Ficha de Oportunidad *(Construida — pendiente revisión de Julián)*
 
 * **Objetivo:** Que el sistema te muestre productos concretos para comprar, con su margen y proveedor óptimo, cruzando proveedores internacionales contra los precios de referencia locales.
 * **Por qué aquí:** Ya se tienen las señales de demanda y precios de referencia (Fase 2) y la calculadora calibrada (Fase 3). Falta automatizar la oferta internacional y el vínculo entre ambas.
 
-### Qué se construye:
-- `src/sources/ebay.py`: Conector oficial vía **eBay Browse API** (`Client Credentials`, condición estricta `NEW`, incluyendo tienda oficial de Newegg en eBay y vendedores Top-Rated).
-- `src/sources/amazon_watchlist.py`: Revisor de precios para tu **lista curada de ASINs** (captura asistida / Playwright o puente Chrome sin bloqueos) y tiendas US sin API pública (`B&H Photo`, `Walmart`, `Monoprice`).
-- `src/sources/deals_feed.py`: Radar gratuito multi-tienda vía RSS (`Slickdeals`, `r/buildapcsales`, `DealNews`) cubriendo **Amazon, Newegg, B&H, Woot, Walmart y ofertas multi-sector**.
-- `src/sources/china_watchlist.py` *(o módulo unificado en `src/sources/`)*: Seguimiento curado en **AliExpress Choice / Top Brand** y **Temu** (condición estricta `new`, aplicando automáticamente el **19% de IVA DIAN** en `costing.py` y bloqueando Temu en componentes internos críticos como RAM/SSD/CPU por riesgo de falsificaciones).
-- `data/watchlist.csv`: Lista unificada de productos vigilados (hardware PC + candidatos multi-sector).
-- `data/matches.csv` / tabla `product_matches`: Equivalencias **curadas manualmente por Julián** entre `source_products` y `reference_prices.product_key` (esquema migrado).
-- `src/opportunities.py`: Cruza oferta internacional (EE. UU. y China), `reference_prices`, tarifa dinámica Meli y TRM para generar fichas orgánicas sin Ads.
+### Qué se construyó:
+- [x] `src/sources/__init__.py`: Validación estricta `condition='new'`, mapeo `origin_country` (`US`/`CN`) y bloqueo de Temu en categorías internas críticas (`MCO1694`, `MCO430796`, `MCO1693`).
+- [x] `src/sources/ebay.py`: Cliente oficial de **eBay Browse API** (`Client Credentials`, condición estricta `NEW` y precio fijo, listo para credenciales en `.env`).
+- [x] `src/sources/amazon_watchlist.py`: Carga validada de `data/watchlist.csv` y equivalencias curadas `data/matches.csv` hacia `source_products` y `product_matches`.
+- [x] `src/sources/deals_feed.py`: Radar gratuito multi-tienda vía RSS públicos (`Slickdeals` Frontpage/Popdeals + `DealNews Computers`), filtrando ofertas nuevas $\le \$200$ USD con respaldo XML en `data/raw/`.
+- [x] `data/watchlist.csv` y `data/matches.csv`: `14` productos nuevos vigilados y emparejados en **Amazon US, eBay US, B&H Photo, Walmart, Newegg, AliExpress Choice y Temu** (`12` hardware PC + `2` multi-sector).
+- [x] `src/opportunities.py` + `reports/oportunidades_actuales.md`: Motor de evaluación financiera/orgánica sin Ads y generador de Fichas de Oportunidad + radar RSS en vivo (`approve`/`reject` vía CLI).
+- [x] `tests/test_sources.py` + `tests/test_opportunities.py`: `6` pruebas nuevas (`46 passed` en `pytest`).
 
-### Cómo se hace:
-1. Cubrir el abanico multi-proveedor en **solo producto nuevo (`condition = 'new'`)**:
-   * **EE. UU. (0% IVA $\le \$200$ USD TLC):** Amazon US, eBay US Oficial (incluye Newegg en eBay), B&H Photo, Woot!, Walmart y Monoprice.
-   * **China (+19% IVA DIAN en `costing.py`):** AliExpress Choice / Top Brand (accesorios, herramientas, gadgets, marcas chinas oficiales) y Temu (únicamente accesorios/hogar/multi-sector no crítico; excluido para RAM/SSD/CPU).
-2. Para cada producto priorizado de la Watchlist (orientado por las tendencias de Fase 2 y tu conocimiento técnico), buscar el equivalente y emparejarlo por **número de parte, modelo y capacidad**, aprobado por Julián en `product_matches`.
-3. Calcular para cada pareja el margen neto sin Ads y la TRM de quiebre usando los precios vigentes en `reference_prices` y el régimen DIAN exacto según país de origen.
-4. Generar la **Ficha de Oportunidad** (en `opportunities` y `reports/`): producto, link de compra, proveedor y origen (`US`/`CN`), precio origen, costo puesto, precio de referencia en Meli, tarifa Meli aplicable, margen neto, TRM de quiebre, señal de demanda (`sold_badge_min` / `organic_score`) y nivel de confianza.
+### Cómo se hizo:
+1. [x] Se cubrió el abanico multi-proveedor en **solo producto nuevo (`condition = 'new'`)** en EE. UU. (`Amazon US`, `eBay US`, `B&H Photo`, `Walmart`, `Newegg`, `Woot`, `Monoprice`) y China (`AliExpress Choice` y `Temu` restringido a no críticos con `+19% IVA`).
+2. [x] Se emparejaron `14` referencias (`reference_prices`) con sus equivalentes en `source_products` por número de parte/modelo en `data/matches.csv`.
+3. [x] Se ejecutó `src/opportunities.py` a la TRM actual (`$3.445,69 COP`), generando `14` fichas evaluadas y `48` ofertas RSS en vivo en `reports/oportunidades_actuales.md`.
 
-* **Listo cuando:** El sistema produce una lista de al menos 10 fichas para tu canasta vigilada y tú las revisas y apruebas o descartas.
+* **Listo cuando:** El sistema produce una lista de al menos 10 fichas para tu canasta vigilada (`14` generadas) y tú las revisas y apruebas o descartas *(pendiente tu revisión de `reports/oportunidades_actuales.md`)*.
 
 ---
 

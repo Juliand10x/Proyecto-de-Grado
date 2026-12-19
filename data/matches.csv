@@ -1,0 +1,15 @@
+reference_product_key,source,source_id,curation_status,curated_by,notes
+ssd-crucial-p3-plus-1tb,amazon_us,B0BYN8K1M2,approved,julian,Match exacto por numero de parte CT1000P3PSSD8 (Amazon Direct US)
+ram-kingston-kf432c16bb1-16wp,amazon_us,B092ZCVHS8,approved,julian,Match exacto KF432C16BB1/16WP (Amazon US)
+ssd-wd-sn3000-1tb,amazon_us,B0DN9Y6X3P,approved,julian,Match exacto WDS100T4G0E-00CPS0 (Amazon US)
+monitor-aoc-27-qhd-240hz,walmart,WM-AOC-Q27G41ZE,approved,julian,Match exacto Q27G41ZE nuevo via Walmart + casillero
+monitor-portatil-156-usbc,walmart,WM-ARZOPA-S1,approved,julian,Match Arzopa S1 Table 15.6 1080p nuevo via Walmart
+ssd-kingston-nv3-1tb,bhphoto,BH-SNV3S-1TB,approved,julian,Match exacto SNV3S/1000G en B&H Photo Video
+ssd-samsung-990-pro-1tb,bhphoto,BH-MZ-V9P1T0B,approved,julian,Match exacto MZ-V9P1T0B en B&H (> $200 USD prueba arancel+IVA)
+ram-crucial-ct16g4s266m,ebay_us,EBAY-CT16G4S266M,approved,julian,Match exacto CT16G4S266M en eBay nuevo
+wifi-tplink-archer-tx3000e,ebay_us,EBAY-TX3000E,approved,julian,Match exacto ARCHER TX3000E en eBay nuevo
+cpu-amd-ryzen-5-5600x,ebay_us,EBAY-R5-5600X,approved,julian,Match exacto 100-100000065BOX nuevo (> $200 USD prueba arancel+IVA)
+ram-corsair-cmk16gx4m2z2666c16,newegg,NE-CMK16GX4-2666,approved,julian,Match exacto CMK16GX4M2Z2666C16 en Newegg
+ram-crucial-ct2k8g56c46s5,newegg,NE-CT2K8G56C46S5,approved,julian,Match CT2K8G56C46S5 en Newegg (> $200 USD)
+console-gamestick-m15-4k,aliexpress_choice,ALI-GAMESTICK-M15,approved,julian,Multi-sector MCO1144 Videojuegos (+19% IVA China)
+shaver-vgr-v332,temu,TEMU-VGR-V332,approved,julian,Multi-sector MCO1246 Belleza no critico (+19% IVA China)

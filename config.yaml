@@ -25,7 +25,9 @@ mercadolibre:
     MCO1693: 0.155               # Procesadores (15.5% Clásica verificado)
     MCO447778: 0.155             # Accesorios PC Gaming (15.5% Clásica verificado)
     MCO1648: 0.155               # Computación raíz (15.5% Clásica verificado)
+    MCO1700: 0.155               # Conectividad y Redes (15.5% Clásica verificado vía API)
     MCO1246: 0.165               # Belleza y Cuidado Personal (16.5% Clásica verificado)
+    MCO1144: 0.180               # Consolas y Videojuegos (18.0% Clásica verificado vía API)
     ram_memory: 0.155
     solid_state_drive: 0.155
     portable_monitors: 0.125

@@ -48,6 +48,8 @@ Consultar [ROADMAP.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Li
 │   ├── raw/             # Respuestas crudas con timestamp ISO UTC (JSON)
 │   ├── processed/       # Datasets limpios
 │   ├── reference_prices.csv # Plantilla curada de precios de referencia locales
+│   ├── watchlist.csv      # Catálogo vigilado multi-proveedor (EE. UU. y China)
+│   ├── matches.csv        # Equivalencias curadas proveedor <-> Mercado Libre
 │   └── meli.db          # Base de datos SQLite (11 tablas relacionales e históricas)
 ├── docs/                # Documentación técnica y bitácora
 │   ├── bitacora_desarrollo.md     # Línea de tiempo cronológica, hitos y contratiempos
@@ -58,6 +60,7 @@ Consultar [ROADMAP.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Li
 │   ├── 01_exploracion_api_meli.ipynb
 │   └── 02_calibracion_ventas_reales.ipynb
 ├── reports/             # Fichas de oportunidad y reportes ejecutivos
+│   └── oportunidades_actuales.md # Último reporte generado con Fichas + radar RSS
 ├── scripts/             # Automatización local (Task Scheduler)
 │   └── register_daily_task.ps1
 ├── src/                 # Código fuente modular
@@ -72,6 +75,12 @@ Consultar [ROADMAP.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Li
 │   ├── capture_bridge.py   # Puente local 1-clic (Bookmarklet Chrome) de respaldo
 │   ├── signals_report.py   # Reporte de tendencias orgánicas, saturación y ventaja sin Ads
 │   ├── costing.py          # [Fase 3] Landed Cost DIAN, tarifas Meli y TRM de quiebre
+│   ├── sources/            # [Fase 4] Conectores multi-proveedor (eBay, Watchlist, RSS)
+│   │   ├── __init__.py
+│   │   ├── ebay.py
+│   │   ├── amazon_watchlist.py
+│   │   └── deals_feed.py
+│   ├── opportunities.py    # [Fase 4] Motor de Fichas de Oportunidad sin Ads
 │   └── daily_job.py     # Orquestador diario con logging rotativo
 └── tests/               # Pruebas unitarias automatizadas con pytest
     ├── test_smoke.py
@@ -84,6 +93,8 @@ Consultar [ROADMAP.md](file:///c:/Users/sduar/Documents/Universidad/Mercado%20Li
     ├── test_capture_bridge.py
     ├── test_signals_report.py
     ├── test_costing.py
+    ├── test_sources.py
+    ├── test_opportunities.py
     └── test_daily_job.py
 ```
 
